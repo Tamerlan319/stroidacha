@@ -12,6 +12,7 @@ type LeadFormModalProps = {
   title?: string;
   source?: string;
   projectSlug?: string;
+  initialMessage?: string;
 };
 
 // Всплывающее окно с формой заявки поверх любой страницы. Логика
@@ -23,6 +24,7 @@ export default function LeadFormModal({
   title,
   source,
   projectSlug,
+  initialMessage,
 }: LeadFormModalProps) {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -126,6 +128,7 @@ export default function LeadFormModal({
           title={title}
           source={source}
           projectSlug={projectSlug}
+          initialMessage={initialMessage}
           onSuccessClose={onClose}
         />
       </div>

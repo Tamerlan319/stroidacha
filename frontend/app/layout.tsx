@@ -9,6 +9,7 @@ import SiteHeader from "./components/SiteHeader";
 import { SocialLinkData, SocialLinksProvider } from "./components/SocialLinksProvider";
 import CookieNotice from "./components/CookieNotice";
 import MobileContactBar from "./components/MobileContactBar";
+import SavedProjectsBar from "./components/SavedProjectsBar";
 import YandexMetrika from "./components/YandexMetrika";
 import {
   SITE_DESCRIPTION,
@@ -260,6 +261,7 @@ export default async function RootLayout({
 
           <SiteFooter />
           <MobileContactBar />
+          <SavedProjectsBar />
           <YandexMetrika />
           {/* Окно выбора cookie (components/CookieBanner.tsx) отключено по
               решению владельца, вместо него — уведомление в углу. */}

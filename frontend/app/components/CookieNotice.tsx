@@ -79,7 +79,21 @@ export default function CookieNotice() {
     return () => window.clearTimeout(timer);
   }, [consent, isClosed]);
 
-  if (!isClient || insideMetrikaFrame || consent !== null || isClosed) {
+  const isVisible = isClient && !insideMetrikaFrame && consent === null && !isClosed;
+
+  // Панель отложенных на телефоне встаёт над уведомлением, а не под ним:
+  // высоту она берёт из этой переменной (SavedProjectsBar.module.css).
+  useEffect(() => {
+    if (!isVisible) return;
+
+    const root = document.documentElement;
+    root.style.setProperty("--cookie-notice-height", "72px");
+    return () => {
+      root.style.removeProperty("--cookie-notice-height");
+    };
+  }, [isVisible]);
+
+  if (!isVisible) {
     return null;
   }
 

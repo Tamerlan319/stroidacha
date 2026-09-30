@@ -52,6 +52,9 @@ type LeadFormProps = {
   source?: string;
   projectSlug?: string;
   title?: string;
+  // Заранее заполненный комментарий: подборка отложенных проектов
+  // приходит сюда готовым текстом, человеку остаётся оставить телефон.
+  initialMessage?: string;
   // Вызывается, когда человек закрыл окно «Заявка отправлена». Нужно форме
   // во всплывающем окне, чтобы закрыться вместе с ним.
   onSuccessClose?: () => void;
@@ -251,9 +254,12 @@ export default function LeadForm({
   source = "home_phone_consultation",
   projectSlug = "",
   title = "Записаться на консультацию и расчёт",
+  initialMessage = "",
   onSuccessClose,
 }: LeadFormProps) {
-  const [form, setForm] = useState<FormState>(EMPTY_FORM);
+  const [form, setForm] = useState<FormState>(() =>
+    initialMessage ? { ...EMPTY_FORM, message: initialMessage } : EMPTY_FORM
+  );
   const [attachments, setAttachments] = useState<File[]>([]);
   const [touched, setTouched] = useState<Partial<Record<FieldName, boolean>>>(
     {}

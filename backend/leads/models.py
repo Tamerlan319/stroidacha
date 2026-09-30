@@ -31,6 +31,7 @@ class Lead(models.Model):
             "home_hero_popup",
             "Всплывающая форма в баннере на главной",
         )
+        SAVED_LIST = "saved_list", "Подборка отложенных проектов"
         FAQ_PAGE = "faq_page", "Вопрос со страницы FAQ"
         REVIEWS_PAGE = "reviews_page", "Заявка со страницы отзывов"
 

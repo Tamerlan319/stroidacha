@@ -11,6 +11,7 @@ import LeadFormButton from "../../components/LeadFormButton";
 import ImageLightbox from "../../components/ImageLightbox";
 import ProjectGalleryWithPrices from "../../components/ProjectGalleryWithPrices";
 import ProjectInterestTracker from "../../components/ProjectInterestTracker";
+import SaveProjectButton from "../../components/SaveProjectButton";
 import SiteIcon from "../../components/SiteIcon";
 import { SITE_NAME, SITE_URL } from "../../lib/site";
 import { heroBackgroundStyle, optimizedImageUrl } from "../../lib/imageUrl";
@@ -494,6 +495,7 @@ export default async function ProjectPage({ params }: PageProps) {
               >
                 Заказать проект
               </LeadFormButton>
+              <SaveProjectButton slug={project.slug} title={project.title} withLabel />
             </div>
           </div>
           <aside className="projectQuoteCard">

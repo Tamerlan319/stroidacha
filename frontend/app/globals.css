@@ -8037,3 +8037,15 @@ main {
     padding: 7px 10px;
   }
 }
+
+/* Сердечко «Отложить» в углу карточки каталога (SaveProjectButton). */
+.projectCard {
+  position: relative;
+}
+
+.projectCardSave {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+}

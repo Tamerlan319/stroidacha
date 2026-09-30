@@ -19,6 +19,7 @@ import CardPeekPreview from "./CardPeekPreview";
 import peekStyles from "./CardPeekPreview.module.css";
 import CustomProjectCard from "./CustomProjectCard";
 import ProjectCardMedia from "./ProjectCardMedia";
+import SaveProjectButton from "./SaveProjectButton";
 
 type Project = {
   id: number;
@@ -914,6 +915,10 @@ export default function ProjectCatalog({
                     }
                   }}
                 >
+                  <div className="projectCardSave">
+                    <SaveProjectButton slug={project.slug} title={project.title} />
+                  </div>
+
                   <ProjectCardMedia
                     href={`/projects/${project.slug}`}
                     title={project.title}

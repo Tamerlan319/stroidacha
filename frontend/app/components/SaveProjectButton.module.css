@@ -1,0 +1,64 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(29, 33, 27, 0.14);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 4px 14px rgba(15, 22, 16, 0.14);
+  color: var(--sd-forest, #1e432e);
+  padding: 0;
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.12s ease;
+}
+
+.button:hover {
+  border-color: rgba(212, 110, 74, 0.7);
+  background: #ffffff;
+}
+
+.button:active {
+  transform: scale(0.94);
+}
+
+.button[data-saved="true"] {
+  border-color: rgba(212, 110, 74, 0.85);
+  color: #d46e4a;
+}
+
+.withLabel {
+  width: auto;
+  height: 44px;
+  border-radius: 999px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.icon {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: fill 0.18s ease;
+}
+
+.icon[data-filled="true"] {
+  fill: #d46e4a;
+}
+
+.button:focus-visible {
+  outline: 3px solid rgba(212, 110, 74, 0.6);
+  outline-offset: 2px;
+}

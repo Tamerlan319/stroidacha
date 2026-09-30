@@ -2,6 +2,7 @@
 
 import { FormEvent, ReactNode, useEffect, useId } from "react";
 
+import { pluralizeProjects } from "../lib/plural";
 import styles from "./CatalogFilterPanel.module.css";
 
 export type ProjectCategory = {
@@ -604,13 +605,4 @@ export default function CatalogFilterPanel({
       )}
     </>
   );
-}
-
-function pluralizeProjects(count: number) {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
-
-  if (mod10 === 1 && mod100 !== 11) return "проект";
-  if ([2, 3, 4].includes(mod10) && ![12, 13, 14].includes(mod100)) return "проекта";
-  return "проектов";
 }
