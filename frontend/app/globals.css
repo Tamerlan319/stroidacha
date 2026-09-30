@@ -7967,3 +7967,73 @@ main {
     display: none;
   }
 }
+
+/* ── Первый экран каталога на телефоне ───────────────────────────────────
+   Разбор Вебвизора за 24–30.09.2026: 72 % рекламного трафика — смартфоны,
+   а первая карточка проекта начиналась на 906-й точке страницы. Человек с
+   запроса «баня из бруса под ключ» видел только заголовок, описание и две
+   кнопки, 23 секунды и уходил. Сжимаем шапку страницы и шапку каталога,
+   чтобы проекты с ценами попадали на первый экран. Текст остаётся в
+   разметке для поиска — он просто свёрнут. */
+@media (max-width: 700px) {
+  .landingHeroCatalog {
+    padding: 18px 0 16px;
+  }
+
+  .landingHeroCatalog .heroKicker {
+    display: none;
+  }
+
+  .landingHeroCatalog h1 {
+    font-size: clamp(26px, 7.6vw, 34px);
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+  }
+
+  .landingHeroCatalog .heroText {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: 10px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .landingHeroCatalog .heroActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .landingHeroCatalog .heroActions > * {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  /* На страницах каталога (после хлебных крошек) заголовок секции дословно
+     повторяет H1, поэтому надзаголовок «Каталог» на телефоне убираем, а сам
+     заголовок делаем мельче. На главной каталог идёт без крошек, там
+     заголовок остаётся прежним. */
+  .breadcrumbs + .catalogSection .sectionHeader {
+    margin-bottom: 12px;
+  }
+
+  .breadcrumbs + .catalogSection .sectionHeader .eyebrow {
+    display: none;
+  }
+
+  .breadcrumbs + .catalogSection .sectionHeader h2 {
+    font-size: 21px;
+    line-height: 1.15;
+  }
+
+  .catalogToolbar {
+    min-height: 0;
+    margin-bottom: 10px;
+    padding: 7px 10px;
+  }
+}

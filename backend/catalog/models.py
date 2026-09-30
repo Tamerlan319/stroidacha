@@ -1348,3 +1348,39 @@ class PricingRule(models.Model):
 
     def __str__(self):
         return f"{self.title}: {self.percent_change}%"
+
+
+class ProjectInterestDay(models.Model):
+    """Сколько раз за день проект открывали и сколько раз нажимали на карточку.
+
+    Свой счётчик рядом с Метрикой: Метрика показывает трафик, а этот считает
+    интерес к конкретным проектам и хранит его в базе, чтобы прямо в админке
+    видеть, какие дома и бани разглядывают чаще, и поднимать их в каталоге.
+
+    Пишется по одному событию на посетителя за визит (повторы отсекает сам
+    сайт, см. frontend/app/lib/projectInterest.ts), поэтому число близко к
+    количеству людей, а не к числу нажатий. Ничего о самом посетителе не
+    сохраняется — только счётчики за день.
+    """
+
+    project = models.ForeignKey(
+        Project,
+        verbose_name="Проект",
+        related_name="interest_days",
+        on_delete=models.CASCADE,
+    )
+    date = models.DateField("Дата")
+    card_clicks = models.PositiveIntegerField("Нажатий на карточку", default=0)
+    detail_views = models.PositiveIntegerField("Открытий страницы", default=0)
+
+    class Meta:
+        verbose_name = "Интерес к проекту за день"
+        verbose_name_plural = "Интерес к проектам по дням"
+        ordering = ["-date", "project_id"]
+        constraints = [
+            models.UniqueConstraint(fields=["project", "date"], name="unique_project_interest_day")
+        ]
+        indexes = [models.Index(fields=["date"], name="catalog_interest_date_idx")]
+
+    def __str__(self):
+        return f"{self.project.title} — {self.date}"

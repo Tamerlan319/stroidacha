@@ -329,7 +329,12 @@ export default async function LandingPageRoute({ params }: PageProps) {
   return (
     <main>
       <JsonLd data={jsonLd} />
-      <section className="landingHero">
+      {/* Под шапкой страницы каталога сразу идут проекты, поэтому на телефоне
+          она сжимается (см. landingHeroCatalog в globals.css). На страницах
+          без каталога — ипотека, производство, доставка — шапка обычная. */}
+      <section
+        className={catalogCategory ? "landingHero landingHeroCatalog" : "landingHero"}
+      >
         <div className="container landingHeroInner">
           <div>
             <p className="heroKicker">

@@ -10,6 +10,7 @@ import LeadForm from "../../components/LeadForm";
 import LeadFormButton from "../../components/LeadFormButton";
 import ImageLightbox from "../../components/ImageLightbox";
 import ProjectGalleryWithPrices from "../../components/ProjectGalleryWithPrices";
+import ProjectInterestTracker from "../../components/ProjectInterestTracker";
 import SiteIcon from "../../components/SiteIcon";
 import { SITE_NAME, SITE_URL } from "../../lib/site";
 import { heroBackgroundStyle, optimizedImageUrl } from "../../lib/imageUrl";
@@ -462,6 +463,7 @@ export default async function ProjectPage({ params }: PageProps) {
   return (
     <main className="projectPage">
       <JsonLd data={jsonLd} />
+      <ProjectInterestTracker slug={project.slug} />
       <section
         className="projectHero projectHeroCover"
         style={heroBackgroundStyle(project.main_image)}

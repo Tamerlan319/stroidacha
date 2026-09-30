@@ -13,6 +13,7 @@ import CatalogFilterPanel, {
   getActiveFilterChips,
 } from "./CatalogFilterPanel";
 import filterPanelStyles from "./CatalogFilterPanel.module.css";
+import { trackProjectInterest } from "../lib/projectInterest";
 import { useCardPeek } from "../lib/useCardPeek";
 import CardPeekPreview from "./CardPeekPreview";
 import peekStyles from "./CardPeekPreview.module.css";
@@ -903,6 +904,15 @@ export default function ProjectCatalog({
                   className={`projectCard ${peekStyles.peekable}`}
                   key={project.id}
                   {...bindCard(project.title)}
+                  // Нажатие на карточку — событие для счётчика интереса
+                  // (lib/projectInterest.ts). Считаем только переходы в
+                  // проект, а не любое касание: точки галереи и свайп по
+                  // фото интересом к проекту не считаются.
+                  onClickCapture={(event) => {
+                    if ((event.target as HTMLElement).closest("a")) {
+                      trackProjectInterest(project.slug, "card_click");
+                    }
+                  }}
                 >
                   <ProjectCardMedia
                     href={`/projects/${project.slug}`}

@@ -1,4 +1,6 @@
-from django.db.models import Case, IntegerField, Prefetch, When
+from django.db.models import Case, F, IntegerField, Prefetch, When
+from django.utils import timezone
+from rest_framework import status
 from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
@@ -11,11 +13,13 @@ from .models import (
     ProjectContentSection,
     ProjectExtraOption,
     ProjectFoundation,
+    ProjectInterestDay,
     ProjectOffer,
     ProjectRoofCovering,
 )
 from .pricing import PricingService
 from .serializers import ProjectCategorySerializer, ProjectDetailSerializer, ProjectListSerializer
+from .throttling import ProjectInterestThrottle
 
 
 OFFER_LIST_QS = ProjectOffer.objects.select_related("material", "build_package")
@@ -145,3 +149,45 @@ class ProjectDetailAPIView(RetrieveAPIView):
                 ),
             )
         )
+
+
+class ProjectInterestAPIView(APIView):
+    """Счётчик интереса к проекту: нажатие на карточку и открытие страницы.
+
+    Пишет сайт из браузера, по одному событию на визит (повторы отсекаются на
+    стороне сайта). Считается только два числа за день на проект; ни адреса,
+    ни чего-либо о посетителе не сохраняется. Ответ пустой и быстрый — событие
+    отправляется в фоне и не должно задерживать переход.
+    """
+
+    throttle_classes = [ProjectInterestThrottle]
+
+    EVENT_FIELDS = {
+        "card_click": "card_clicks",
+        "view": "detail_views",
+    }
+
+    def post(self, request, slug):
+        field = self.EVENT_FIELDS.get(str(request.data.get("event", "")).strip())
+        if field is None:
+            return Response(
+                {"detail": "Неизвестное событие."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        project_id = (
+            Project.objects.filter(slug=slug, is_active=True)
+            .values_list("pk", flat=True)
+            .first()
+        )
+        if project_id is None:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+
+        today = timezone.localdate()
+        # get_or_create + update: счётчик растёт в самой базе, поэтому
+        # одновременные посетители не затирают события друг друга.
+        ProjectInterestDay.objects.get_or_create(project_id=project_id, date=today)
+        ProjectInterestDay.objects.filter(project_id=project_id, date=today).update(
+            **{field: F(field) + 1}
+        )
+        return Response(status=status.HTTP_204_NO_CONTENT)

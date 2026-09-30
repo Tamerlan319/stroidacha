@@ -10,6 +10,8 @@
 - GET /api/... берёт данные с https://brusodel.ru/api/... (только чтение).
 - POST /api/leads/ на боевой сервер НЕ уходит: прокси сам отвечает «успехом»,
   чтобы проверить окно «Заявка отправлена» без настоящих заявок и писем.
+- POST /api/projects/<slug>/interest/ тоже не уходит: счётчик интереса к
+  проектам не должен наполняться просмотрами с локальной машины.
 - POST /api/calculator/calculate/ пробрасывается: это чистый расчёт
   (HouseCalculatorService ничего не пишет в базу и никого не уведомляет),
   без него на локальной версии не появится результат калькулятора.
@@ -114,6 +116,13 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 self._respond(502, "application/json", json.dumps({"detail": str(error)}).encode("utf-8"))
                 return
             self._respond(status, content_type, response_body)
+            return
+
+        if path.startswith("/api/projects/") and path.endswith("/interest/"):
+            # Счётчик интереса к проектам: локально только подтверждаем приём,
+            # чтобы не капать выдуманные просмотры в боевую статистику.
+            print(f"  [mock] POST {path} - interest NOT counted in production")
+            self._respond(204, "application/json", b"")
             return
 
         if path == "/api/leads/":

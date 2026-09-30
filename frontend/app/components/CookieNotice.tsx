@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { saveCookieConsent, useCookieConsent } from "../lib/cookieConsent";
 import {
@@ -13,6 +13,32 @@ import styles from "./CookieNotice.module.css";
 
 function subscribeToNothing() {
   return () => undefined;
+}
+
+// Уведомление показывается один раз на посетителя: через AUTO_HIDE_MS оно
+// прячется само, и на следующих страницах его уже нет. Человек прочитал —
+// дальше плашка только закрывает каталог: на телефоне она вместе с нижней
+// панелью связи занимала пятую часть экрана (разбор Вебвизора 30.09.2026).
+// Отметка живёт отдельно от согласия: на выбор «Согласен»/«Только
+// необходимые» она не влияет, Метрика работает ровно как раньше.
+const NOTICE_SEEN_KEY = "brusodel-cookie-notice-seen";
+const AUTO_HIDE_MS = 10000;
+
+function wasNoticeSeen() {
+  try {
+    return window.localStorage.getItem(NOTICE_SEEN_KEY) === "1";
+  } catch {
+    // Приватный режим или запрет хранилища — уведомление просто покажется снова.
+    return false;
+  }
+}
+
+function rememberNoticeSeen() {
+  try {
+    window.localStorage.setItem(NOTICE_SEEN_KEY, "1");
+  } catch {
+    // Не смогли запомнить — ничего страшного, уведомление не критично.
+  }
 }
 
 // Уведомление о cookie в углу экрана. Ничего не спрашивает: Метрика работает
@@ -36,7 +62,22 @@ export default function CookieNotice() {
     isInsideMetrikaFrame,
     getServerMetrikaFrameSnapshot
   );
-  const [isClosed, setIsClosed] = useState(false);
+  const [isClosed, setIsClosed] = useState(
+    () => typeof window !== "undefined" && wasNoticeSeen()
+  );
+
+  useEffect(() => {
+    if (consent !== null || isClosed) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      rememberNoticeSeen();
+      setIsClosed(true);
+    }, AUTO_HIDE_MS);
+
+    return () => window.clearTimeout(timer);
+  }, [consent, isClosed]);
 
   if (!isClient || insideMetrikaFrame || consent !== null || isClosed) {
     return null;
@@ -47,7 +88,10 @@ export default function CookieNotice() {
       <button
         type="button"
         className={styles.close}
-        onClick={() => setIsClosed(true)}
+        onClick={() => {
+          rememberNoticeSeen();
+          setIsClosed(true);
+        }}
         aria-label="Закрыть уведомление"
       >
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -61,9 +105,8 @@ export default function CookieNotice() {
       </svg>
 
       <p>
-        Мы используем файлы cookie и Яндекс.Метрику для корректной работы и
-        улучшения сайта. Продолжая посещение сайта, вы соглашаетесь на
-        использование <Link href="/cookies">файлов cookie</Link>.
+        Сайт использует cookie и Яндекс.Метрику. Оставаясь на сайте, вы
+        соглашаетесь с этим. <Link href="/cookies">Подробнее</Link>
       </p>
 
       <button

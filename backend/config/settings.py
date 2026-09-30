@@ -285,6 +285,12 @@ REST_FRAMEWORK = {
             "LEAD_THROTTLE_RATE_DAY",
             default="10/day",
         ),
+        # Счётчик интереса к проектам (catalog/throttling.py): рамка против
+        # накрутки статистики, обычному посетителю её не достать.
+        "project_interest": env(
+            "PROJECT_INTEREST_THROTTLE_RATE",
+            default="240/hour",
+        ),
     },
 }
 

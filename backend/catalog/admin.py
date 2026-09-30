@@ -1,8 +1,17 @@
+from datetime import timedelta
+
 from django.contrib import admin, messages
+from django.db.models import Q, Sum
+from django.db.models.functions import Coalesce
 from django.shortcuts import redirect, render
 from django.urls import path
+from django.utils import timezone
 
 from config.admin_utils import thumbnail
+
+
+# Окно, по которому в списке проектов считается интерес.
+INTEREST_WINDOW_DAYS = 30
 
 from .forms import CatalogExcelImportForm
 from .importers import CatalogImportError, import_catalog_excel
@@ -23,6 +32,7 @@ from .models import (
     ProjectExtraOption,
     ProjectFoundation,
     ProjectImage,
+    ProjectInterestDay,
     ProjectMaterialTakeoff,
     ProjectOffer,
     ProjectPackageOverride,
@@ -273,6 +283,8 @@ class ProjectAdmin(admin.ModelAdmin):
         "floor_display",
         "size_display",
         "effective_price_from",
+        "interest_views",
+        "interest_clicks",
         "is_active",
         "is_featured",
         "sort_order",
@@ -309,7 +321,27 @@ class ProjectAdmin(admin.ModelAdmin):
     ]
 
     def get_queryset(self, request):
-        return super().get_queryset(request).prefetch_related("offers__material", "images")
+        # Интерес за последние 30 дней — колонки «Смотрели» и «Клики». Окно, а
+        # не всё время: иначе старые проекты навсегда оставались бы наверху.
+        since = timezone.localdate() - timedelta(days=INTEREST_WINDOW_DAYS)
+        recent = Q(interest_days__date__gte=since)
+        return (
+            super()
+            .get_queryset(request)
+            .prefetch_related("offers__material", "images")
+            .annotate(
+                interest_views_30=Coalesce(Sum("interest_days__detail_views", filter=recent), 0),
+                interest_clicks_30=Coalesce(Sum("interest_days__card_clicks", filter=recent), 0),
+            )
+        )
+
+    @admin.display(description="Смотрели за 30 дней", ordering="interest_views_30")
+    def interest_views(self, obj):
+        return obj.interest_views_30
+
+    @admin.display(description="Клики по карточке за 30 дней", ordering="interest_clicks_30")
+    def interest_clicks(self, obj):
+        return obj.interest_clicks_30
 
     @admin.display(description="Фото")
     def photo(self, obj):
@@ -518,3 +550,23 @@ class PricingRuleAdmin(admin.ModelAdmin):
     @admin.display(description="Объект")
     def target(self, obj):
         return obj.material or obj.build_package or obj.foundation or obj.roof_covering or obj.extra_option or "—"
+
+
+@admin.register(ProjectInterestDay)
+class ProjectInterestDayAdmin(admin.ModelAdmin):
+    """Сырые счётчики по дням — на случай, когда надо посмотреть динамику.
+
+    Только чтение: цифры пишет сайт, руками их менять незачем.
+    """
+
+    list_display = ("date", "project", "detail_views", "card_clicks")
+    list_filter = ("date", "project__category")
+    search_fields = ("project__title", "project__external_id")
+    date_hierarchy = "date"
+    ordering = ("-date", "-detail_views")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False

@@ -98,32 +98,42 @@
   outline-offset: 2px;
 }
 
+/* Телефон: узкая полоса вплотную над панелью связи, без значка и без
+   отступов по краям. Раньше плашка занимала ~110px и ложилась ровно на
+   строку с ценой карточки каталога. */
 @media (max-width: 900px) {
   .notice {
-    right: 10px;
-    bottom: calc(76px + env(safe-area-inset-bottom));
-    left: 10px;
+    right: 0;
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    left: 0;
+    grid-template-columns: minmax(0, 1fr) auto;
     width: auto;
     gap: 10px;
-    padding: 12px 12px 12px 14px;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -8px 24px rgba(15, 22, 16, 0.22);
+    padding: 9px 12px;
   }
 
   .notice p {
-    font-size: 12.5px;
-  }
-
-  .close {
-    left: -6px;
-  }
-}
-
-@media (max-width: 380px) {
-  .notice {
-    grid-template-columns: minmax(0, 1fr) auto;
+    font-size: 12px;
+    line-height: 1.35;
   }
 
   .info {
     display: none;
+  }
+
+  .agree {
+    min-height: 34px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .close {
+    top: -10px;
+    left: 10px;
+    width: 24px;
+    height: 24px;
   }
 }
 
