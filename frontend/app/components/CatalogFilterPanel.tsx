@@ -396,6 +396,11 @@ type CatalogFilterPanelProps = {
   onToggleListFilter: (field: ListFilterKey, value: string) => void;
   onSubmit: () => void;
   onReset: () => void;
+  // Размерная страница каталога (/doma-iz-brusa-6x6) задаёт размер сама.
+  // Человек должен видеть, что размер зафиксирован, и мочь выйти за него —
+  // иначе страница выглядит как каталог из четырёх проектов.
+  lockedSizeLabel?: string;
+  onUnlockSize?: () => void;
 };
 
 export default function CatalogFilterPanel({
@@ -411,6 +416,8 @@ export default function CatalogFilterPanel({
   onToggleListFilter,
   onSubmit,
   onReset,
+  lockedSizeLabel,
+  onUnlockSize,
 }: CatalogFilterPanelProps) {
   useEffect(() => {
     if (!isMobileOpen) return;
@@ -452,6 +459,17 @@ export default function CatalogFilterPanel({
     <div
       className={`${styles.groups} ${isFacetsLoading ? styles.counting : ""}`}
     >
+      {lockedSizeLabel && onUnlockSize && (
+        <div className={styles.lockedSize}>
+          <span>
+            Размер <strong>{lockedSizeLabel}</strong> задан этой страницей
+          </span>
+          <button type="button" onClick={onUnlockSize}>
+            Показать все размеры
+          </button>
+        </div>
+      )}
+
       {showCategoryFilter && (
         <label className={styles.plainSelect}>
           <span>Категория</span>

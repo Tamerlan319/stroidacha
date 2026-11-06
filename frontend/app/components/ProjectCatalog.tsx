@@ -387,6 +387,16 @@ export default function ProjectCatalog({
       ? { width: filterWidth, length: filterLength }
       : undefined;
 
+  // Размерная страница (/doma-iz-brusa-6x6) показывает только свой размер, и
+  // человек упирался в тупик: проектов мало, а фильтры размер не отпускают —
+  // он уходил, решив, что каталог маленький. Теперь размер со страницы — это
+  // стартовый фильтр, из которого есть выход в общий каталог.
+  const [isSizeUnlocked, setIsSizeUnlocked] = useState(false);
+  const activeLockedSize = isSizeUnlocked ? undefined : lockedSize;
+  const lockedSizeLabel = lockedSize
+    ? [filterWidth, filterLength].filter(Boolean).join("х")
+    : "";
+
   const initialFilters: Filters = {
     category: initialCategory,
     ...EMPTY_FILTERS,
@@ -472,6 +482,9 @@ export default function ProjectCatalog({
     nextFilters: Filters,
     nextPage = 1,
     nextOrdering: Ordering = ordering,
+    // Замок размера передаётся явно: при снятии нужно загрузить уже без него,
+    // не дожидаясь следующего рендера.
+    nextUnlocked = isSizeUnlocked,
   ) {
     setIsLoading(true);
     setErrorMessage("");
@@ -484,7 +497,7 @@ export default function ProjectCatalog({
           nextPage,
           nextOrdering,
           usesPagination,
-          lockedSize,
+          nextUnlocked ? undefined : lockedSize,
         )
       );
 
@@ -538,6 +551,12 @@ export default function ProjectCatalog({
 
   function handleFilterSubmit() {
     loadProjects(filters, 1);
+  }
+
+  function unlockSize() {
+    setIsSizeUnlocked(true);
+    setIsMobileFiltersOpen(false);
+    loadProjects(filters, 1, ordering, true);
   }
 
   function resetFilters() {
@@ -756,7 +775,7 @@ export default function ProjectCatalog({
     const timer = setTimeout(async () => {
       setIsFacetsLoading(true);
       try {
-        const response = await fetch(buildFacetsUrl(filters, lockedSize));
+        const response = await fetch(buildFacetsUrl(filters, activeLockedSize));
         if (!response.ok) throw new Error();
         const data = (await response.json()) as CatalogFacets;
         if (!isCancelled) setFacets(data);
@@ -813,6 +832,8 @@ export default function ProjectCatalog({
             onToggleListFilter={toggleListFilter}
             onSubmit={handleFilterSubmit}
             onReset={resetFilters}
+            lockedSizeLabel={activeLockedSize ? lockedSizeLabel : ""}
+            onUnlockSize={activeLockedSize ? unlockSize : undefined}
           />
         )}
 
@@ -971,6 +992,13 @@ export default function ProjectCatalog({
                   : []),
               ])}
             </div>
+          )}
+
+          {activeLockedSize && !isLoading && !errorMessage && (
+            <button type="button" className="catalogSizeEscape" onClick={unlockSize}>
+              Смотреть весь каталог — проекты всех размеров
+              <span aria-hidden="true">→</span>
+            </button>
           )}
 
           {!isLoading && !errorMessage && totalPages > 1 && (

@@ -626,3 +626,36 @@
     animation: none;
   }
 }
+
+/* Подсказка на размерной странице каталога: размер задан слагом, и выход из
+   него должен быть заметен, но не кричать. */
+.lockedSize {
+  display: grid;
+  gap: 4px;
+  border-bottom: 1px solid var(--sd-border, #dde2dc);
+  padding-bottom: 14px;
+  color: var(--sd-muted, #6d776f);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.lockedSize strong {
+  color: #1e432e;
+}
+
+.lockedSize button {
+  justify-self: start;
+  border: 0;
+  background: none;
+  color: #1e432e;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.lockedSize button:hover {
+  color: #d46e4a;
+}

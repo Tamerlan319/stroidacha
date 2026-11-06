@@ -2162,7 +2162,7 @@ h1 {
 
 .homeEditorial .builtProjectGrid {
   grid-template-columns: 0.75fr 1.45fr 0.68fr;
-  grid-template-rows: 168px 168px;
+  grid-template-rows: minmax(168px, auto) minmax(168px, auto);
   gap: 7px;
 }
 
@@ -5078,11 +5078,15 @@ main {
 .builtProjectGrid {
   display: grid;
   grid-template-columns: 0.8fr 1.35fr 0.7fr 0.7fr;
-  grid-template-rows: 170px 170px;
+  /* Высота строк — минимум, а не жёсткий размер: на средних экранах колонка с
+     описанием объекта выше 340px, и при фиксированных строках её кнопка
+     «Смотреть портфолио» налезала на следующий раздел главной. */
+  grid-template-rows: minmax(170px, auto) minmax(170px, auto);
   gap: 10px;
 }
 
 .builtProjectInfo {
+  min-width: 0;
   grid-row: 1 / 3;
   padding: 10px 16px 10px 4px;
 }
@@ -5129,6 +5133,7 @@ main {
 
 .builtPhoto {
   position: relative;
+  min-height: 170px;
   overflow: hidden;
   border-radius: 15px;
 }
@@ -5688,34 +5693,35 @@ main {
   align-items: center;
 }
 
+/* Значки мессенджеров — готовые цветные иконки приложений со своей формой и
+   фоном. Никакой подложки под ними нет: любая рамка или заливка читалась как
+   лишний квадрат за иконкой — и на светлом фоне, и на тёмном в меню. Отклик
+   на наведение даёт подъём и тень по форме самой иконки. */
 .sdSocialLinks a {
   display: grid;
   width: 34px;
   height: 34px;
   place-items: center;
-  border: 1px solid #d8ded8;
-  border-radius: 50%;
-  background: #fbfcf9;
+  border: 0;
+  border-radius: 10px;
+  background: none;
   color: #24563a;
-  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease,
-    transform 0.18s ease, box-shadow 0.18s ease;
+  transition: transform 0.18s ease, filter 0.18s ease;
 }
 
-/* Иконки соцсетей — цветные PNG/SVG без прозрачного паддинга, поэтому смена
-   background/border почти не видна под ними: реальную обратную связь при
-   наведении даёт лёгкий подъём + тень, а не заливка круга. */
 .sdSocialLinks a:hover,
 .sdSocialLinks a:focus-visible {
-  border-color: #24563a;
-  background: #24563a;
-  color: #fff;
   transform: translateY(-3px) scale(1.06);
-  box-shadow: 0 10px 18px rgba(36, 86, 58, 0.28);
+  filter: drop-shadow(0 8px 14px rgba(15, 22, 16, 0.35));
+}
+
+.sdSocialLinks a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
 }
 
 .sdSocialLinks a:active {
   transform: translateY(-1px) scale(1.02);
-  box-shadow: 0 4px 10px rgba(36, 86, 58, 0.22);
 }
 
 .sdSocialLinks svg {
@@ -7798,19 +7804,15 @@ main {
     gap: 5px;
   }
 
+  /* В тёмной карточке меню подложка тоже не нужна — см. .sdSocialLinks a. */
   .sdMobileMenuInner .sdMobileContactCard .sdSocialLinks a {
     width: 34px;
     min-height: 34px;
     height: 34px;
-    border-color: rgba(255, 255, 255, 0.2);
-    background: rgba(255, 255, 255, 0.08);
+    border: 0;
+    background: none;
     color: #fff;
     padding: 0;
-  }
-
-  .sdMobileContactCard .sdSocialLinks a:hover {
-    border-color: #e5a755;
-    background: #e5a755;
   }
 
   .sdMobileQuickForm {
@@ -8048,4 +8050,41 @@ main {
   top: 10px;
   right: 10px;
   z-index: 3;
+}
+
+/* Выход с размерной страницы каталога в общий: человек досмотрел девять
+   проектов 6х6 и должен понимать, что каталог на этом не кончается. */
+.catalogSizeEscape {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+  border: 1px solid var(--sd-border, #dde2dc);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--sd-forest, #1e432e);
+  padding: 15px 18px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.catalogSizeEscape:hover {
+  border-color: var(--sd-forest, #1e432e);
+  background: #f6f8f4;
+}
+
+.catalogSizeEscape span {
+  color: var(--sd-accent, #d46e4a);
+}
+
+@media (max-width: 680px) {
+  .catalogSizeEscape {
+    padding: 13px 14px;
+    font-size: 14px;
+  }
 }

@@ -8,6 +8,7 @@ import { useSocialLinks } from "./SocialLinksProvider";
 const PLATFORM_META: Record<string, { title: string; iconSrc: string }> = {
   whatsapp: { title: "WhatsApp", iconSrc: "/social/whatsapp.svg" },
   telegram: { title: "Telegram", iconSrc: "/social/telegram.svg" },
+  max: { title: "MAX", iconSrc: "/social/max.svg" },
   mail: { title: "Написать на почту", iconSrc: "/social/yandex-mail.svg" },
 };
 
@@ -16,10 +17,11 @@ const PLATFORM_META: Record<string, { title: string; iconSrc: string }> = {
 // В админке её нет: это не мессенджер, а постоянный адрес компании.
 const MAIL_URL = "https://mail.yandex.ru/compose?mailto=";
 
-// Показываем только мессенджеры, где действительно отвечают. Ссылки
-// ВКонтакте и MAX могут оставаться в админке (модель SocialLink) — на сайт
-// они не попадут, пока платформы нет в этом списке.
-const MESSENGER_PLATFORMS = ["whatsapp", "telegram"];
+// Показываем только мессенджеры, где действительно отвечают. Ссылка
+// ВКонтакте может оставаться в админке (модель SocialLink) — на сайт она не
+// попадёт, пока платформы нет в этом списке. Значок появляется, только когда
+// в админке есть активная ссылка для этой платформы.
+const MESSENGER_PLATFORMS = ["whatsapp", "telegram", "max"];
 
 // Резервный список — только на случай, если запрос к API не удался при
 // самой первой загрузке layout.tsx. Реальные ссылки редактируются в Django
