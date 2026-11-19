@@ -6,10 +6,12 @@ from .views import (
     PortfolioProjectDetailAPIView,
     PortfolioProjectListAPIView,
     ReviewListAPIView,
+    SiteAppearanceAPIView,
     SocialLinkListAPIView,
 )
 
 urlpatterns = [
+    path("site-appearance/", SiteAppearanceAPIView.as_view(), name="site-appearance"),
     path("homepage/", HomepageContentAPIView.as_view(), name="homepage-content"),
     path("contacts/", ContactLocationListAPIView.as_view(), name="contact-list"),
     path("reviews/", ReviewListAPIView.as_view(), name="review-list"),

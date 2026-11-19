@@ -31,7 +31,7 @@
   font-weight: 800;
 }
 
-/* Плашки-ссылки (ипотека, надёжная сделка): светлее фон и стрелка. */
+/* Плашка-ссылка: светлее фон и стрелка. */
 .facts .linkFact {
   border-color: rgba(242, 166, 90, 0.55);
   background: rgba(242, 166, 90, 0.16);
@@ -69,10 +69,6 @@ svg.icon {
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.shortTitle {
-  display: none;
 }
 
 /* Телефон: плашки сеткой в две колонки, в каждой только короткий заголовок —
@@ -116,12 +112,7 @@ svg.icon {
   /* Ссылки и так выделены оранжевой рамкой — стрелка на узкой плашке
      только выталкивала текст за край. */
   .detail,
-  .fullTitle,
   .arrow {
     display: none;
-  }
-
-  .shortTitle {
-    display: inline;
   }
 }

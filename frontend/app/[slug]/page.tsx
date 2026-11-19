@@ -6,6 +6,7 @@ import Breadcrumbs, { BreadcrumbItem } from "../components/Breadcrumbs";
 import EgrulExtract from "../components/EgrulExtract";
 import ProductionVideo from "../components/ProductionVideo";
 import LandingHeroFacts from "../components/LandingHeroFacts";
+import FestiveGarland from "../components/FestiveGarland";
 import LeadForm from "../components/LeadForm";
 import LeadFormButton from "../components/LeadFormButton";
 import ProjectCatalog from "../components/ProjectCatalog";
@@ -345,12 +346,7 @@ export default async function LandingPageRoute({ params }: PageProps) {
 
             {page.intro_text && <p className="heroText">{page.intro_text}</p>}
 
-            {catalogCategory && (
-              <LandingHeroFacts
-                minPrice={minPrice}
-                showMortgage={catalogCategory.slug === "houses"}
-              />
-            )}
+            {catalogCategory && <LandingHeroFacts minPrice={minPrice} />}
 
             <div className="heroActions">
               {catalogCategory && (
@@ -377,6 +373,8 @@ export default async function LandingPageRoute({ params }: PageProps) {
           </div>
         </div>
       </section>
+
+      <FestiveGarland afterBanner />
 
       <Breadcrumbs items={buildBreadcrumbItems(page)} />
 

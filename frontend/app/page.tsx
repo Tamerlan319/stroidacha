@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import HeroLeadCard from "./components/HeroLeadCard";
+import FestiveGarland from "./components/FestiveGarland";
 import HomePortfolioShowcase from "./components/HomePortfolioShowcase";
 import JsonLd from "./components/JsonLd";
 import LeadForm from "./components/LeadForm";
@@ -193,6 +194,8 @@ export default async function HomePage() {
           <HeroLeadCard />
         </div>
       </section>
+
+      <FestiveGarland afterBanner />
 
       <section className="homeTrust" aria-label="О компании">
         <div className="container homeTrustGrid">

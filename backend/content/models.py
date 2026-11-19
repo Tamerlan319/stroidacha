@@ -1,6 +1,26 @@
 from django.db import models
 from django.utils.text import slugify
 
+
+class SiteAppearance(models.Model):
+    id = models.PositiveSmallIntegerField(primary_key=True, default=1, editable=False)
+    snow_enabled = models.BooleanField(
+        "Показывать падающий снег",
+        default=True,
+        help_text="Включает эффект снега на всех страницах сайта.",
+    )
+
+    class Meta:
+        verbose_name = "Оформление сайта"
+        verbose_name_plural = "Оформление сайта"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(id=1), name="content_site_appearance_singleton"),
+        ]
+
+    def __str__(self):
+        return "Оформление сайта"
+
+
 class SocialLink(models.Model):
     class Platform(models.TextChoices):
         VK = "vk", "ВКонтакте"

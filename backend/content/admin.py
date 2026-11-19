@@ -6,12 +6,24 @@ from .models import (
     Advantage,
     FAQ,
     Review,
+    SiteAppearance,
     SocialLink,
     WorkStep,
     ContactLocation,
     PortfolioProject,
     PortfolioImage,
 )
+
+
+@admin.register(SiteAppearance)
+class SiteAppearanceAdmin(admin.ModelAdmin):
+    list_display = ("__str__", "snow_enabled")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(SocialLink)

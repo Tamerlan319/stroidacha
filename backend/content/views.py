@@ -6,6 +6,7 @@ from .models import (
     Advantage,
     FAQ,
     Review,
+    SiteAppearance,
     SocialLink,
     WorkStep,
     ContactLocation,
@@ -20,6 +21,16 @@ from .serializers import (
     ContactLocationSerializer,
     PortfolioProjectSerializer,
 )
+
+
+class SiteAppearanceAPIView(APIView):
+    def get(self, request):
+        snow_enabled = SiteAppearance.objects.filter(pk=1).values_list("snow_enabled", flat=True).first()
+        return Response(
+            {"snow_enabled": snow_enabled is True},
+            headers={"Cache-Control": "no-store"},
+        )
+
 
 class HomepageContentAPIView(APIView):
     def get(self, request):

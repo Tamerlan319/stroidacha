@@ -6,6 +6,8 @@ import JsonLd from "./components/JsonLd";
 import MobileHorizontalLock from "./components/MobileScrollFix";
 import SiteFooter from "./components/SiteFooter";
 import SiteHeader from "./components/SiteHeader";
+import FestiveGarland from "./components/FestiveGarland";
+import SeasonalSnow from "./components/SeasonalSnow";
 import { SocialLinkData, SocialLinksProvider } from "./components/SocialLinksProvider";
 import CookieNotice from "./components/CookieNotice";
 import MobileContactBar from "./components/MobileContactBar";
@@ -93,6 +95,24 @@ async function getSocialLinks(): Promise<SocialLinkData[]> {
   } catch {
     // SocialLinks.tsx сам подставит резервный список, если тут пусто.
     return [];
+  }
+}
+
+async function getSnowEnabled(): Promise<boolean> {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (!apiUrl) return false;
+
+  try {
+    const response = await fetch(`${apiUrl}/site-appearance/`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(2000),
+    });
+    if (!response.ok) return false;
+
+    const appearance = await response.json();
+    return appearance?.snow_enabled === true;
+  } catch {
+    return false;
   }
 }
 
@@ -238,9 +258,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const [reviews, socialLinks] = await Promise.all([
+  const [reviews, socialLinks, snowEnabled] = await Promise.all([
     getReviews(),
     getSocialLinks(),
+    getSnowEnabled(),
   ]);
   const siteJsonLd = buildSiteJsonLd(reviews);
 
@@ -255,7 +276,9 @@ export default async function RootLayout({
         <SocialLinksProvider links={socialLinks}>
           <JsonLd data={siteJsonLd} />
           <MobileHorizontalLock />
+          {snowEnabled && <SeasonalSnow />}
           <SiteHeader />
+          <FestiveGarland />
 
           {children}
 

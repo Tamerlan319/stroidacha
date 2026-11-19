@@ -1,0 +1,39 @@
+.snow {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .snow {
+    position: fixed;
+    z-index: 5;
+    inset: 0;
+    display: block;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .flake {
+    position: absolute;
+    top: -8px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 2px 1px rgb(90 112 105 / 28%);
+    opacity: .65;
+    animation: fall linear infinite;
+  }
+
+  .flake:nth-child(even) {
+    width: 3px;
+    height: 3px;
+    opacity: .48;
+  }
+
+  @keyframes fall {
+    0% { transform: translate3d(0, 0, 0); }
+    34% { transform: translate3d(16px, 34vh, 0); }
+    68% { transform: translate3d(-10px, 68vh, 0); }
+    100% { transform: translate3d(8px, calc(100vh + 12px), 0); }
+  }
+}

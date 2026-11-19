@@ -1,0 +1,135 @@
+/* На страницах с широким баннером гирлянда ставится сразу за ним. */
+:global(body):has(.afterBanner) .belowHeader {
+  display: none;
+}
+
+.inner {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  --branch-width: min(43%, 420px);
+  place-items: center;
+  min-height: clamp(88px, 11.5vw, 128px);
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 15px 16px 12px;
+}
+
+.branches {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.branches::before,
+.branches::after {
+  position: absolute;
+  top: -13px;
+  left: 0;
+  width: var(--branch-width);
+  aspect-ratio: 3 / 1;
+  background: url("/images/banners/fir-garland.webp") left top / contain no-repeat;
+  filter: drop-shadow(0 4px 4px rgb(34 41 23 / 18%));
+  content: "";
+}
+
+.branches::after {
+  right: 0;
+  left: auto;
+  transform: scaleX(-1);
+}
+
+.offer {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 15px 6px 10px;
+  border: 1px solid #cfad75;
+  border-radius: 12px;
+  background: #fffaf0;
+  box-shadow: 0 4px 12px rgb(77 57 29 / 10%);
+  color: #25392a;
+  font-size: clamp(13px, 2.25vw, 16px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.offer:hover,
+.offer:focus-visible {
+  background: #fff0d6;
+  color: #25392a;
+}
+
+.offer:focus-visible {
+  outline: 2px solid #805a24;
+  outline-offset: 3px;
+}
+
+.offerText > span {
+  display: block;
+}
+
+.offerText > span:last-child {
+  font-size: .9em;
+  font-weight: 600;
+}
+
+.gift {
+  position: relative;
+  flex: 0 0 32px;
+  height: 32px;
+}
+
+.gift > span {
+  position: absolute;
+  inset: 13px 4px 3px;
+  border-radius: 2px 2px 4px 4px;
+  background: linear-gradient(90deg, transparent 41%, #ffdf99 41% 59%, transparent 59%), linear-gradient(#9a4b3d, #c36746);
+}
+
+.gift::before,
+.gift::after {
+  position: absolute;
+  top: 5px;
+  width: 12px;
+  height: 8px;
+  border: 2px solid #ad742a;
+  content: "";
+}
+
+.gift::before {
+  left: 5px;
+  border-radius: 60% 70% 4px 70%;
+  transform: rotate(22deg);
+}
+
+.gift::after {
+  right: 5px;
+  border-radius: 70% 60% 70% 4px;
+  transform: rotate(-22deg);
+}
+
+.arrow {
+  color: #805a24;
+  font-size: 20px;
+}
+
+@media (max-width: 600px) {
+  .inner {
+    --branch-width: min(48%, 245px);
+    padding: clamp(42px, 10vw, 62px) 10px 10px;
+  }
+
+  .branches::before,
+  .branches::after {
+    top: -8px;
+  }
+
+  .offer {
+    gap: 7px;
+    padding-inline: 6px 8px;
+  }
+}

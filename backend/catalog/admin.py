@@ -1,6 +1,7 @@
 from datetime import timedelta
 
 from django.contrib import admin, messages
+from django.db import transaction
 from django.db.models import Q, Sum
 from django.db.models.functions import Coalesce
 from django.shortcuts import redirect, render
@@ -292,6 +293,7 @@ class ProjectAdmin(admin.ModelAdmin):
     list_filter = ("category", "construction_type", "is_active", "is_featured")
     search_fields = ("external_id", "title", "short_description", "description")
     list_editable = ("is_active", "is_featured", "sort_order")
+    actions = ("save_popularity_order",)
     prepopulated_fields = {"slug": ("title",)}
     fieldsets = (
         ("Основное", {"fields": ("external_id", "title", "slug", "category", "construction_type")}),
@@ -323,8 +325,9 @@ class ProjectAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         # Интерес за последние 30 дней — колонки «Смотрели» и «Клики». Окно, а
         # не всё время: иначе старые проекты навсегда оставались бы наверху.
-        since = timezone.localdate() - timedelta(days=INTEREST_WINDOW_DAYS)
-        recent = Q(interest_days__date__gte=since)
+        today = timezone.localdate()
+        since = today - timedelta(days=INTEREST_WINDOW_DAYS - 1)
+        recent = Q(interest_days__date__range=(since, today))
         return (
             super()
             .get_queryset(request)
@@ -342,6 +345,43 @@ class ProjectAdmin(admin.ModelAdmin):
     @admin.display(description="Клики по карточке за 30 дней", ordering="interest_clicks_30")
     def interest_clicks(self, obj):
         return obj.interest_clicks_30
+
+    @admin.action(
+        permissions=["change"],
+        description="Поднять выбранные проекты по просмотрам за 30 дней и сохранить порядок",
+    )
+    def save_popularity_order(self, request, queryset):
+        with transaction.atomic():
+            projects = list(
+                Project.objects.select_for_update()
+                .only("id", "sort_order", "created_at")
+                .order_by("pk")
+            )
+            selected_views = dict(queryset.order_by().values_list("pk", "interest_views_30"))
+            if not selected_views:
+                return
+
+            projects.sort(key=lambda project: (project.created_at, project.pk), reverse=True)
+            projects.sort(
+                key=lambda project: (
+                    project.pk not in selected_views,
+                    -selected_views.get(project.pk, 0),
+                    project.sort_order,
+                ),
+            )
+
+            changed = []
+            for position, project in enumerate(projects):
+                if project.sort_order != position:
+                    project.sort_order = position
+                    changed.append(project)
+            Project.objects.bulk_update(changed, ["sort_order"])
+
+        self.message_user(
+            request,
+            f"Порядок каталога сохранён. Выбранных проектов: {len(selected_views)}.",
+            level=messages.SUCCESS,
+        )
 
     @admin.display(description="Фото")
     def photo(self, obj):

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 
 import Breadcrumbs, { BreadcrumbItem } from "../../components/Breadcrumbs";
+import FestiveGarland from "../../components/FestiveGarland";
 import JsonLd from "../../components/JsonLd";
 import LeadForm from "../../components/LeadForm";
 import LeadFormButton from "../../components/LeadFormButton";
@@ -517,6 +518,7 @@ export default async function ProjectPage({ params }: PageProps) {
           </aside>
         </div>
       </section>
+      <FestiveGarland afterBanner />
       <Breadcrumbs items={buildBreadcrumbItems(project)} />
       {(projectMedia.length > 0 || priceSections.length > 0) && (
         <ProjectGalleryWithPrices
