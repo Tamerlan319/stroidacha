@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Резервная копия базы. В /opt/brusoteka-backups всегда лежит ровно одна,
+# Резервная копия базы. Из архивов PostgreSQL в /opt/brusoteka-backups остаётся одна,
 # самая свежая: в дампе все заявки, а по 152-ФЗ (ст. 5 ч. 7) держать их
 # копии дольше необходимого нельзя. Предыдущая копия удаляется только после
 # того, как новая записалась целиком, — неудачный дамп не оставит без бэкапа.
@@ -56,8 +56,10 @@ fi
 
 mv "$BACKUP_FILE.partial" "$BACKUP_FILE"
 
-# Всё, кроме только что записанной копии, — удаляем.
-find "$BACKUP_DIR" -mindepth 1 -maxdepth 1 ! -name "$(basename "$BACKUP_FILE")" -exec rm -rf {} +
+# Ротация касается только готовых архивов, которые пишет этот скрипт.
+find "$BACKUP_DIR" -regextype posix-extended -maxdepth 1 -type f \
+	-regex '.*/postgres-[0-9]{8}T[0-9]{6}Z\.sql\.gz(\.gpg)?' \
+	! -name "$(basename "$BACKUP_FILE")" ! -newer "$BACKUP_FILE" -delete
 
 # Копия за пределами этого сервера — без неё компрометация VPS означает
 # потерю и рабочей БД, и бэкапа разом. Настраивается через rclone (см.
