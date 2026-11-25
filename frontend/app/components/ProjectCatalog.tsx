@@ -19,45 +19,22 @@ import CardPeekPreview from "./CardPeekPreview";
 import peekStyles from "./CardPeekPreview.module.css";
 import CustomProjectCard from "./CustomProjectCard";
 import ProjectCardMedia from "./ProjectCardMedia";
+import {
+  buildFacetsUrl,
+  buildProjectsUrl,
+  getCatalogStart,
+  orderingOptions,
+  PAGE_SIZE,
+  type CatalogView,
+  type Ordering,
+  type PaginatedProjects,
+  type Project,
+} from "../lib/catalogQuery";
 import SaveProjectButton from "./SaveProjectButton";
-
-type Project = {
-  id: number;
-  external_id: string | null;
-  title: string;
-  slug: string;
-  category: ProjectCategory;
-  area: string | number | null;
-  floor_label: string;
-  size_text: string;
-  price_from: string | number | null;
-  short_description: string;
-  main_image: string | null;
-  // Необязательное: старый бэкенд поле не отдаёт — тогда в карточке просто
-  // одна обложка, как раньше.
-  plan_images?: string[];
-};
-
-type Ordering =
-  | "default"
-  | "newest"
-  | "price_asc"
-  | "price_desc"
-  | "area_asc"
-  | "area_desc"
-  | "title";
-
-type PaginatedProjects = {
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: Project[];
-};
-
-type LockedSize = { width?: number; length?: number };
 
 type ProjectCatalogProps = {
   initialCategory?: string;
+  initialView?: CatalogView | null;
   showCategoryFilter?: boolean;
   showFilters?: boolean;
   maxItems?: number;
@@ -93,82 +70,6 @@ function formatPrice(price: string | number | null) {
   return `от ${numericPrice.toLocaleString("ru-RU")} ₽`;
 }
 
-const PAGE_SIZE = 20;
-
-const orderingOptions: { value: Ordering; label: string }[] = [
-  { value: "default", label: "По популярности" },
-  { value: "newest", label: "Сначала новые" },
-  { value: "price_asc", label: "Сначала дешевле" },
-  { value: "price_desc", label: "Сначала дороже" },
-  { value: "area_asc", label: "Площадь: по возрастанию" },
-  { value: "area_desc", label: "Площадь: по убыванию" },
-  { value: "title", label: "По названию" },
-];
-
-// Параметры отбора — общие для списка проектов и для счётчиков в панели
-// фильтров (/projects/facets/), чтобы цифра на кнопке совпадала с выдачей.
-function buildFilterParams(filters: Filters, lockedSize?: LockedSize) {
-  const params = new URLSearchParams();
-
-  if (filters.category) params.set("category", filters.category);
-  if (filters.construction_types.length) {
-    params.set("construction_type", filters.construction_types.join(","));
-  }
-  if (filters.floors_list.length) {
-    params.set("floors", filters.floors_list.join(","));
-  }
-  if (filters.materials.length) {
-    params.set("material", filters.materials.join(","));
-  }
-  if (filters.size_min) params.set("size_min", filters.size_min);
-  if (filters.size_max) params.set("size_max", filters.size_max);
-  if (filters.area_min) params.set("area_min", filters.area_min);
-  if (filters.area_max) params.set("area_max", filters.area_max);
-  if (filters.price_min) params.set("price_min", filters.price_min);
-  if (filters.price_max) params.set("price_max", filters.price_max);
-
-  if (lockedSize?.width) {
-    params.set("width", String(lockedSize.width));
-  }
-  if (lockedSize?.length) {
-    params.set("length", String(lockedSize.length));
-  }
-
-  return params;
-}
-
-function withQuery(path: string, params: URLSearchParams) {
-  const query = params.toString();
-  return query ? `${path}?${query}` : path;
-}
-
-function buildProjectsUrl(
-  filters: Filters,
-  page = 1,
-  ordering: Ordering = "default",
-  paginate = true,
-  lockedSize?: LockedSize,
-) {
-  const params = buildFilterParams(filters, lockedSize);
-
-  if (ordering !== "default") {
-    params.set("ordering", ordering);
-  }
-  if (paginate) {
-    params.set("page", String(page));
-    params.set("page_size", String(PAGE_SIZE));
-  }
-
-  return withQuery(`${process.env.NEXT_PUBLIC_API_URL}/projects/`, params);
-}
-
-function buildFacetsUrl(filters: Filters, lockedSize?: LockedSize) {
-  return withQuery(
-    `${process.env.NEXT_PUBLIC_API_URL}/projects/facets/`,
-    buildFilterParams(filters, lockedSize),
-  );
-}
-
 // --- Фильтры в адресной строке -------------------------------------------
 //
 // Нужно, чтобы отфильтрованную выборку можно было переслать, положить в
@@ -200,15 +101,6 @@ const CATALOG_URL_KEYS = [
   "ordering",
   "page",
 ] as const;
-
-// Раньше материал в адресе был типом бруса (profiled и т. п.), теперь это
-// группа материалов из базы (catalog/filters.py → material_group_value).
-// Старые ссылки переводим на новые значения.
-const LEGACY_MATERIAL_VALUES: Record<string, string> = {
-  regular: "obychnyy-brus",
-  profiled: "profilirovannyy-brus",
-  dry: "brus-kamernoy-sushki",
-};
 
 function filtersToSearchParams(
   filters: Filters,
@@ -245,51 +137,6 @@ function filtersToSearchParams(
   return params;
 }
 
-function filtersFromSearchParams(search: string, initialCategory: string) {
-  const params = new URLSearchParams(search);
-  const readList = (key: string) =>
-    params
-      .getAll(key)
-      .flatMap((value) => value.split(","))
-      .map((value) => value.trim())
-      .filter(Boolean);
-
-  const filters: Filters = {
-    category: params.get("category") || initialCategory,
-    // Значения, которых нет среди проектов (например, ?type=frame по старой
-    // ссылке), бэкенд всё равно вернёт в вариантах панели — галочку можно
-    // снять, пустой каталог не «застревает».
-    construction_types: readList("type"),
-    floors_list: readList("floors"),
-    materials: Array.from(
-      new Set(
-        readList("material").map(
-          (value) => LEGACY_MATERIAL_VALUES[value] ?? value,
-        ),
-      ),
-    ),
-    size_min: params.get("size_min") || "",
-    size_max: params.get("size_max") || "",
-    area_min: params.get("area_min") || "",
-    area_max: params.get("area_max") || "",
-    price_min: params.get("price_min") || "",
-    price_max: params.get("price_max") || "",
-  };
-
-  const orderingParam = params.get("ordering") || "";
-  const ordering: Ordering = orderingOptions.some(
-    (option) => option.value === orderingParam,
-  )
-    ? (orderingParam as Ordering)
-    : "default";
-
-  return {
-    filters,
-    ordering,
-    page: Math.max(1, Number(params.get("page")) || 1),
-  };
-}
-
 // --- Возврат к каталогу кнопкой «Назад» ----------------------------------
 //
 // Проекты каталог грузит уже в браузере. Раньше после «Назад» страница
@@ -298,14 +145,6 @@ function filtersFromSearchParams(search: string, initialCategory: string) {
 // позиция прокрутки лежат в sessionStorage по адресу страницы: при возврате
 // по истории (или обновлении страницы) каталог сразу рисует тот же список и
 // встаёт на то же место, а свежие данные подтягиваются в фоне.
-
-type CatalogView = {
-  projects: Project[];
-  totalProjects: number;
-  currentPage: number;
-  filters: Filters;
-  ordering: Ordering;
-};
 
 type CatalogViewSnapshot = CatalogView & {
   scrollY: number;
@@ -370,6 +209,7 @@ function scrollInstantly(top: number) {
 
 export default function ProjectCatalog({
   initialCategory = "",
+  initialView,
   showCategoryFilter = true,
   showFilters = true,
   maxItems,
@@ -403,16 +243,16 @@ export default function ProjectCatalog({
   };
 
   const [categories, setCategories] = useState<ProjectCategory[]>([]);
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [filters, setFilters] = useState<Filters>(initialFilters);
-  const [appliedFilters, setAppliedFilters] = useState<Filters>(initialFilters);
+  const [projects, setProjects] = useState<Project[]>(initialView?.projects ?? []);
+  const [filters, setFilters] = useState<Filters>(initialView?.filters ?? initialFilters);
+  const [appliedFilters, setAppliedFilters] = useState<Filters>(initialView?.filters ?? initialFilters);
   const [facets, setFacets] = useState<CatalogFacets | null>(null);
   const [isFacetsLoading, setIsFacetsLoading] = useState(false);
   const [isMobileFiltersOpen, setIsMobileFiltersOpen] = useState(false);
-  const [ordering, setOrdering] = useState<Ordering>("default");
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalProjects, setTotalProjects] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
+  const [ordering, setOrdering] = useState<Ordering>(initialView?.ordering ?? "default");
+  const [currentPage, setCurrentPage] = useState(initialView?.currentPage ?? 1);
+  const [totalProjects, setTotalProjects] = useState(initialView?.totalProjects ?? 0);
+  const [isLoading, setIsLoading] = useState(!initialView);
   const [errorMessage, setErrorMessage] = useState("");
   const [restoreScrollY, setRestoreScrollY] = useState<number | null>(null);
   const { peek, bindCard } = useCardPeek();
@@ -622,15 +462,18 @@ export default function ProjectCatalog({
 
     /* eslint-disable react-hooks/set-state-in-effect -- восстановление
        прошлого вида должно попасть в тот же кадр, до отрисовки */
-    setProjects(snapshot.projects);
-    setTotalProjects(snapshot.totalProjects);
-    setCurrentPage(snapshot.currentPage);
-    setFilters(snapshot.filters);
-    setAppliedFilters(snapshot.filters);
-    setOrdering(snapshot.ordering);
+    if (!initialView) {
+      setProjects(snapshot.projects);
+      setTotalProjects(snapshot.totalProjects);
+      setCurrentPage(snapshot.currentPage);
+      setFilters(snapshot.filters);
+      setAppliedFilters(snapshot.filters);
+      setOrdering(snapshot.ordering);
+    }
     setIsLoading(false);
     setRestoreScrollY(snapshot.scrollY);
     /* eslint-enable react-hooks/set-state-in-effect */
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- восстанавливаем прокрутку только при монтировании
   }, []);
 
   useLayoutEffect(() => {
@@ -688,44 +531,33 @@ export default function ProjectCatalog({
     async function initialLoad() {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
-      // Восстанавливаем состояние из адреса: человек мог прийти по
-      // пересланной ссылке, нажать "Назад" или просто обновить страницу.
-      // На размерных страницах фильтры в адрес не пишутся (см.
-      // syncBrowserUrl), поэтому там читаем только номер страницы.
-      const fromUrl =
-        usesPagination && !lockedSize
-          ? filtersFromSearchParams(window.location.search, initialCategory)
-          : null;
-
-      const startFilters = fromUrl?.filters ?? initialFilters;
-      const startOrdering: Ordering = fromUrl?.ordering ?? "default";
-      const pageFromUrl = usesPagination
-        ? fromUrl?.page ??
-          Math.max(
-            1,
-            Number(new URLSearchParams(window.location.search).get("page")) || 1
-          )
-        : 1;
+      const start = getCatalogStart(
+        usesPagination ? window.location.search : "",
+        initialCategory,
+        lockedSize,
+      );
+      const { filters: startFilters, ordering: startOrdering, page: pageFromUrl } = start;
+      const projectsUrl = buildProjectsUrl(
+        startFilters, pageFromUrl, startOrdering, usesPagination, lockedSize,
+      );
+      const serverHasCurrentView = initialView && projectsUrl === buildProjectsUrl(
+        initialView.filters, initialView.currentPage, initialView.ordering, usesPagination, lockedSize,
+      );
+      if (serverHasCurrentView) return;
 
       try {
         const [categoriesResponse, projectsResponse] = await Promise.all([
-          fetch(`${apiUrl}/categories/`),
-          fetch(
-            buildProjectsUrl(
-              startFilters,
-              pageFromUrl,
-              startOrdering,
-              usesPagination,
-              lockedSize
-            )
-          ),
+          showFilters && showCategoryFilter
+            ? fetch(`${apiUrl}/categories/`).catch(() => null)
+            : null,
+          fetch(projectsUrl),
         ]);
 
         if (!projectsResponse.ok) {
           throw new Error("Не удалось загрузить проекты");
         }
 
-        const categoriesData = categoriesResponse.ok
+        const categoriesData = categoriesResponse?.ok
           ? await categoriesResponse.json()
           : [];
 
@@ -769,7 +601,10 @@ export default function ProjectCatalog({
   // фильтров: пересчитываются при каждом изменении в панели, число на кнопке
   // «Показать N проектов» — оттуда же.
   useEffect(() => {
-    if (!showFilters) return;
+    if (!showFilters || isLoading) return;
+    if (!isMobileFiltersOpen && window.matchMedia("(max-width: 900px)").matches) {
+      return;
+    }
 
     let isCancelled = false;
     const timer = setTimeout(async () => {
@@ -791,7 +626,7 @@ export default function ProjectCatalog({
       clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters, showFilters]);
+  }, [filters, showFilters, isLoading, isMobileFiltersOpen, isSizeUnlocked]);
 
   const visibleProjects = maxItems ? projects.slice(0, maxItems) : projects;
   const totalPages = usesPagination
@@ -945,14 +780,15 @@ export default function ProjectCatalog({
                     title={project.title}
                     badge={project.category.title}
                     mainImage={project.main_image}
+                    first={index === 0 && usesPagination}
                     planImages={project.plan_images}
                     // Ширина карточки ограничена контейнером (1160px): «33vw»
                     // на широком экране вдвое завышало её, и браузер брал фото
                     // 1920px вместо ~1080.
                     sizes={
                       showFilters
-                        ? "(max-width: 680px) 100vw, (max-width: 1100px) 50vw, 300px"
-                        : "(max-width: 680px) 100vw, (max-width: 1100px) 50vw, 380px"
+                        ? "(max-width: 680px) 68vw, (max-width: 1100px) 50vw, 300px"
+                        : "(max-width: 680px) 68vw, (max-width: 1100px) 50vw, 380px"
                     }
                   />
 
@@ -976,7 +812,7 @@ export default function ProjectCatalog({
 
                     <div className="projectFooter">
                       <strong>{formatPrice(project.price_from)}</strong>
-                      <Link href={`/projects/${project.slug}`} draggable={false}>
+                      <Link href={`/projects/${project.slug}`} prefetch={false} draggable={false}>
                         Подробнее
                       </Link>
                     </div>

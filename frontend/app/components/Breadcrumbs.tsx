@@ -28,7 +28,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
           return (
             <li key={`${item.name}-${index}`}>
               {item.href && !isLast ? (
-                <Link href={item.href}>{item.name}</Link>
+                <Link prefetch={false} href={item.href}>{item.name}</Link>
               ) : (
                 <span aria-current={isLast ? "page" : undefined}>
                   {item.name}

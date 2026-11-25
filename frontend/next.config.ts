@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   devIndicators: false,
 
   images: {
+    deviceSizes: [480, 640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    qualities: [45, 65, 75],
     // Медиафайлы (фото проектов, портфолио, SEO-страниц) отдаёт Django и
     // приходят в API уже абсолютными URL — next/image требует явно
     // перечислить их хосты. Прод отдаёт всё с основного домена через Caddy;

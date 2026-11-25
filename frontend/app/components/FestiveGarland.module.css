@@ -126,6 +126,7 @@
   .branches::before,
   .branches::after {
     top: -8px;
+    background-image: url("/images/banners/fir-garland-mobile.webp");
   }
 
   .offer {

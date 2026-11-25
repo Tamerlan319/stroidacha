@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
@@ -38,6 +37,7 @@ export default function SiteHeader() {
   const [guideLinks, setGuideLinks] = useState<HeaderLink[]>([
     { title: "Все статьи", href: "/spravochnik" },
   ]);
+  const [guideLoaded, setGuideLoaded] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -65,6 +65,8 @@ export default function SiteHeader() {
   }, []);
 
   useEffect(() => {
+    if (openDropdown !== "guide" || guideLoaded) return;
+
     let isCancelled = false;
 
     async function loadGuideLinks() {
@@ -87,6 +89,7 @@ export default function SiteHeader() {
           }));
 
         if (!isCancelled) {
+          setGuideLoaded(true);
           setGuideLinks([
             { title: "Все статьи", href: "/spravochnik" },
             ...articles,
@@ -102,7 +105,7 @@ export default function SiteHeader() {
     return () => {
       isCancelled = true;
     };
-  }, []);
+  }, [openDropdown, guideLoaded]);
 
   useEffect(() => {
     document.body.classList.toggle("sdMobileMenuOpen", isOpen);
@@ -131,7 +134,7 @@ export default function SiteHeader() {
     <header className="sdHeader" ref={headerRef}>
       <div className="sdHeaderMain">
         <div className="container sdHeaderInner">
-          <Link className="sdLogo" href="/" onClick={closeMenu}>
+          <Link prefetch={false} className="sdLogo" href="/" onClick={closeMenu}>
             <span className="sdLogoMark">
               <BrandMark />
             </span>
@@ -230,7 +233,7 @@ export default function SiteHeader() {
               {openDropdown === "catalog" && (
                 <div className="sdNavDropdownMenu sdNavDropdownMenuText">
                   {CATALOG_LINKS.map((item) => (
-                    <Link href={item.href} key={item.href} onClick={closeMenu}>
+                    <Link prefetch={false} href={item.href} key={item.href} onClick={closeMenu}>
                       <strong>{item.title}</strong>
                     </Link>
                   ))}
@@ -238,10 +241,10 @@ export default function SiteHeader() {
               )}
             </div>
 
-            <Link href="/calculator" onClick={closeMenu}>
+            <Link prefetch={false} href="/calculator" onClick={closeMenu}>
               Калькулятор
             </Link>
-            <Link href="/portfolio" onClick={closeMenu}>
+            <Link prefetch={false} href="/portfolio" onClick={closeMenu}>
               Портфолио
             </Link>
 
@@ -269,7 +272,7 @@ export default function SiteHeader() {
               {openDropdown === "company" && (
                 <div className="sdNavDropdownMenu sdNavDropdownMenuText">
                   {companyLinks.map((item) => (
-                    <Link href={item.href} key={item.href} onClick={closeMenu}>
+                    <Link prefetch={false} href={item.href} key={item.href} onClick={closeMenu}>
                       <strong>{item.title}</strong>
                     </Link>
                   ))}
@@ -277,7 +280,7 @@ export default function SiteHeader() {
               )}
             </div>
 
-            <Link href="/kontakty" onClick={closeMenu}>
+            <Link prefetch={false} href="/kontakty" onClick={closeMenu}>
               Контакты
             </Link>
 
@@ -305,7 +308,7 @@ export default function SiteHeader() {
               {openDropdown === "guide" && (
                 <div className="sdNavDropdownMenu sdNavDropdownMenuText sdGuideDropdownMenu">
                   {guideLinks.map((item) => (
-                    <Link href={item.href} key={item.href} onClick={closeMenu}>
+                    <Link prefetch={false} href={item.href} key={item.href} onClick={closeMenu}>
                       <strong>{item.title}</strong>
                     </Link>
                   ))}
@@ -313,15 +316,15 @@ export default function SiteHeader() {
               )}
             </div>
 
-            <Link href="/faq" onClick={closeMenu}>
+            <Link prefetch={false} href="/faq" onClick={closeMenu}>
               FAQ
             </Link>
-            <Link href="/otzyvy" onClick={closeMenu}>
+            <Link prefetch={false} href="/otzyvy" onClick={closeMenu}>
               Отзывы
             </Link>
           </nav>
 
-          <Link className="sdHeaderCalc" href="/calculator">
+          <Link prefetch={false} className="sdHeaderCalc" href="/calculator">
             Рассчитать стоимость
           </Link>
         </div>
@@ -362,7 +365,7 @@ export default function SiteHeader() {
                 {openDropdown === "catalog" && (
                   <div className="sdMobileSubmenuLinks sdMobileCatalogSubmenu">
                     {CATALOG_LINKS.map((item) => (
-                      <Link href={item.href} key={item.href} onClick={closeMenu}>
+                      <Link prefetch={false} href={item.href} key={item.href} onClick={closeMenu}>
                         <span className="sdMobileSubmenuIcon">
                           <SiteIcon name={item.icon} />
                         </span>
@@ -376,7 +379,7 @@ export default function SiteHeader() {
                 )}
               </div>
 
-              <Link
+              <Link prefetch={false}
                 className="sdMobileDirectLink"
                 href="/calculator"
                 onClick={closeMenu}
@@ -393,7 +396,7 @@ export default function SiteHeader() {
                 </span>
               </Link>
 
-              <Link
+              <Link prefetch={false}
                 className="sdMobileDirectLink"
                 href="/portfolio"
                 onClick={closeMenu}
@@ -436,7 +439,7 @@ export default function SiteHeader() {
                 {openDropdown === "company" && (
                   <div className="sdMobileSubmenuLinks">
                     {companyLinks.map((item) => (
-                      <Link href={item.href} key={item.href} onClick={closeMenu}>
+                      <Link prefetch={false} href={item.href} key={item.href} onClick={closeMenu}>
                         <strong>{item.title}</strong>
                         <span aria-hidden="true">→</span>
                       </Link>
@@ -445,7 +448,7 @@ export default function SiteHeader() {
                 )}
               </div>
 
-              <Link
+              <Link prefetch={false}
                 className="sdMobileDirectLink"
                 href="/kontakty"
                 onClick={closeMenu}
@@ -488,7 +491,7 @@ export default function SiteHeader() {
                 {openDropdown === "guide" && (
                   <div className="sdMobileSubmenuLinks">
                     {guideLinks.map((item) => (
-                      <Link href={item.href} key={item.href} onClick={closeMenu}>
+                      <Link prefetch={false} href={item.href} key={item.href} onClick={closeMenu}>
                         <strong>{item.title}</strong>
                         <span aria-hidden="true">→</span>
                       </Link>
@@ -497,7 +500,7 @@ export default function SiteHeader() {
                 )}
               </div>
 
-              <Link
+              <Link prefetch={false}
                 className="sdMobileDirectLink"
                 href="/faq"
                 onClick={closeMenu}
@@ -514,7 +517,7 @@ export default function SiteHeader() {
                 </span>
               </Link>
 
-              <Link
+              <Link prefetch={false}
                 className="sdMobileDirectLink"
                 href="/otzyvy"
                 onClick={closeMenu}

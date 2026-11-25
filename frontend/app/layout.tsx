@@ -68,7 +68,7 @@ async function getReviews(): Promise<SiteReview[]> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
   try {
-    const response = await fetch(`${apiUrl}/reviews/`, { cache: "no-store" });
+    const response = await fetch(`${apiUrl}/reviews/`, { next: { revalidate: 60 } });
     if (!response.ok) {
       return [];
     }
@@ -86,7 +86,7 @@ async function getSocialLinks(): Promise<SocialLinkData[]> {
 
   try {
     const response = await fetch(`${apiUrl}/social-links/`, {
-      cache: "no-store",
+      next: { revalidate: 60 },
     });
     if (!response.ok) {
       return [];
@@ -104,7 +104,7 @@ async function getSnowEnabled(): Promise<boolean> {
 
   try {
     const response = await fetch(`${apiUrl}/site-appearance/`, {
-      cache: "no-store",
+      next: { revalidate: 60 },
       signal: AbortSignal.timeout(2000),
     });
     if (!response.ok) return false;

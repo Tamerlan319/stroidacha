@@ -15,7 +15,7 @@ import ProjectInterestTracker from "../../components/ProjectInterestTracker";
 import SaveProjectButton from "../../components/SaveProjectButton";
 import SiteIcon from "../../components/SiteIcon";
 import { SITE_NAME, SITE_URL } from "../../lib/site";
-import { heroBackgroundStyle, optimizedImageUrl } from "../../lib/imageUrl";
+import { heroBackgroundStyle, optimizedImageUrl, projectMobileHeroUrl } from "../../lib/imageUrl";
 import detailsStyles from "./ProjectDetails.module.css";
 
 type ProjectCategory = {
@@ -159,7 +159,7 @@ type ProjectWorkStep = {
 async function getProject(slug: string): Promise<Project | null> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
   const response = await fetch(`${apiUrl}/projects/${slug}/`, {
-    cache: "no-store",
+    next: { revalidate: 60 },
   });
 
   if (response.status === 404) {
@@ -466,6 +466,15 @@ export default async function ProjectPage({ params }: PageProps) {
     <main className="projectPage">
       <JsonLd data={jsonLd} />
       <ProjectInterestTracker slug={project.slug} />
+      {project.main_image && (
+        <link
+          rel="preload"
+          as="image"
+          href={projectMobileHeroUrl(project.main_image)}
+          media="(max-width: 680px)"
+          fetchPriority="high"
+        />
+      )}
       <section
         className="projectHero projectHeroCover"
         style={heroBackgroundStyle(project.main_image)}
@@ -633,7 +642,7 @@ export default async function ProjectPage({ params }: PageProps) {
           <div className="projectGrid">
             {similarProjects.map((similar) => (
               <article className="projectCard" key={similar.id}>
-                <Link className="projectImage" href={`/projects/${similar.slug}`}>
+                <Link prefetch={false} className="projectImage" href={`/projects/${similar.slug}`}>
                   {similar.main_image ? (
                     <Image
                       src={similar.main_image}
@@ -668,7 +677,7 @@ export default async function ProjectPage({ params }: PageProps) {
 
                   <div className="projectFooter">
                     <strong>{formatPrice(similar.price_from)}</strong>
-                    <Link href={`/projects/${similar.slug}`}>Подробнее</Link>
+                    <Link prefetch={false} href={`/projects/${similar.slug}`}>Подробнее</Link>
                   </div>
                 </div>
               </article>

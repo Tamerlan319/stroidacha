@@ -57,7 +57,7 @@ export default function LandingHeroFacts({ minPrice }: LandingHeroFactsProps) {
 
         return (
           <li key={fact.title} className={fact.href ? styles.linkFact : undefined}>
-            {fact.href ? <Link href={fact.href}>{content}</Link> : content}
+            {fact.href ? <Link prefetch={false} href={fact.href}>{content}</Link> : content}
           </li>
         );
       })}

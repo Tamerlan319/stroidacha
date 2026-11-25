@@ -1,6 +1,6 @@
 "use client";
 
-import { optimizedImageUrl } from "../lib/imageUrl";
+import Image from "next/image";
 import { useState } from "react";
 
 import LightboxViewer, { type LightboxImage } from "./LightboxViewer";
@@ -46,9 +46,13 @@ export default function ImageLightbox({
               {/* Превью — через оптимизатор и по мере прокрутки: иначе React
                   сразу предзагружал все исходники планировок (по 100–300 КБ).
                   Во весь экран (LightboxViewer) открывается полный файл. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={optimizedImageUrl(image.src, 1080)}
+              <Image
+                src={image.src}
+                width={720}
+                height={480}
+                sizes="(max-width: 680px) calc(100vw - 32px), 560px"
+                quality={65}
+                fetchPriority="low"
                 alt={image.alt}
                 loading="lazy"
                 decoding="async"

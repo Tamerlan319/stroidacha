@@ -13,7 +13,7 @@ export default function SiteFooter() {
     <footer className="siteFooter">
       <div className="container footerTop">
         <div className="footerBrand">
-          <Link className="sdLogo footerLogo" href="/">
+          <Link prefetch={false} className="sdLogo footerLogo" href="/">
             <span className="sdLogoMark">
               <BrandMark />
             </span>
@@ -28,7 +28,7 @@ export default function SiteFooter() {
             комплектацию, считаем доставку и фиксируем смету до начала работ.
           </p>
 
-          <Link className="buttonPrimary footerButton" href="/calculator">
+          <Link prefetch={false} className="buttonPrimary footerButton" href="/calculator">
             Рассчитать стоимость
           </Link>
         </div>
@@ -38,7 +38,7 @@ export default function SiteFooter() {
           <ul className="footerLinks">
             {CATALOG_LINKS.map((item) => (
               <li key={item.href}>
-                <Link href={item.href}>{item.title}</Link>
+                <Link prefetch={false} href={item.href}>{item.title}</Link>
               </li>
             ))}
           </ul>
@@ -47,13 +47,13 @@ export default function SiteFooter() {
         <div>
           <h3>Направления</h3>
           <ul className="footerLinks">
-            <li><Link href="/portfolio">Портфолио</Link></li>
-            <li><Link href="/otzyvy">Отзывы</Link></li>
-            <li><Link href="/faq">FAQ</Link></li>
-            <li><Link href="/spravochnik">Справочник</Link></li>
+            <li><Link prefetch={false} href="/portfolio">Портфолио</Link></li>
+            <li><Link prefetch={false} href="/otzyvy">Отзывы</Link></li>
+            <li><Link prefetch={false} href="/faq">FAQ</Link></li>
+            <li><Link prefetch={false} href="/spravochnik">Справочник</Link></li>
             {COMPANY_LINKS.map((item) => (
               <li key={item.href}>
-                <Link href={item.href}>{item.title}</Link>
+                <Link prefetch={false} href={item.href}>{item.title}</Link>
               </li>
             ))}
           </ul>

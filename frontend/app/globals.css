@@ -19,11 +19,7 @@
   --sd-radius-lg: 28px;
 }
 
-/* Баннеры из public/images/banners — через оптимизатор next/image
-   (/_next/image): браузер получает WebP нужной ширины вместо исходных JPG на
-   660 и 590 КБ, которые раньше грузились целиком на любой странице с первым
-   экраном (на 3G — больше минуты). w — из стандартных deviceSizes Next,
-   q=75 — единственное разрешённое по умолчанию качество в Next 16. */
+/* Готовые AVIF-баннеры в двух размерах, с WebP для совместимости. */
 :root {
   --banner-hero: url("/_next/image?url=%2Fimages%2Fbanners%2Fhome-hero.jpg&w=1920&q=75");
   --banner-second: url("/_next/image?url=%2Fimages%2Fbanners%2Fhome-hero1.jpg&w=1080&q=75");
@@ -33,6 +29,32 @@
   :root {
     --banner-hero: url("/_next/image?url=%2Fimages%2Fbanners%2Fhome-hero.jpg&w=1080&q=75");
     --banner-second: url("/_next/image?url=%2Fimages%2Fbanners%2Fhome-hero1.jpg&w=828&q=75");
+  }
+}
+
+@supports (background-image: image-set(url("test.avif") type("image/avif"))) {
+  :root {
+    --banner-hero: image-set(
+      url("/images/banners/home-hero-desktop.avif") type("image/avif"),
+      url("/_next/image?url=%2Fimages%2Fbanners%2Fhome-hero.jpg&w=1920&q=75") type("image/webp")
+    );
+    --banner-second: image-set(
+      url("/images/banners/home-hero1-desktop.avif") type("image/avif"),
+      url("/_next/image?url=%2Fimages%2Fbanners%2Fhome-hero1.jpg&w=1080&q=75") type("image/webp")
+    );
+  }
+
+  @media (max-width: 700px) {
+    :root {
+      --banner-hero: image-set(
+        url("/images/banners/home-hero-mobile.avif") type("image/avif"),
+        url("/_next/image?url=%2Fimages%2Fbanners%2Fhome-hero.jpg&w=1080&q=75") type("image/webp")
+      );
+      --banner-second: image-set(
+        url("/images/banners/home-hero1-mobile.avif") type("image/avif"),
+        url("/_next/image?url=%2Fimages%2Fbanners%2Fhome-hero1.jpg&w=828&q=75") type("image/webp")
+      );
+    }
   }
 }
 
@@ -7979,6 +8001,8 @@ main {
    разметке для поиска — он просто свёрнут. */
 @media (max-width: 700px) {
   .landingHeroCatalog {
+    --banner-hero: none;
+    background-color: #1f3325;
     padding: 18px 0 16px;
   }
 

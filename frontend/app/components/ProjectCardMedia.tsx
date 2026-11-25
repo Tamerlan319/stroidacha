@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 
+import { useNearViewport } from "../lib/useNearViewport";
 import styles from "./ProjectCardMedia.module.css";
 
 type ProjectCardMediaProps = {
@@ -20,6 +21,7 @@ type ProjectCardMediaProps = {
   mainImage: string | null;
   planImages?: string[];
   sizes: string;
+  first?: boolean;
 };
 
 // Сколько держится каждый кадр, пока курсор над карточкой.
@@ -31,7 +33,6 @@ const SWIPE_INTENT_PX = 8;
 // переходим на соседний кадр, иначе возвращаем текущий.
 const SWIPE_COMMIT_RATIO = 0.18;
 const SWIPE_COMMIT_VELOCITY_PX_PER_MS = 0.35;
-const TOUCH_MEDIA_QUERY = "(hover: none), (pointer: coarse)";
 
 type Swipe = {
   pointerId: number;
@@ -46,9 +47,7 @@ type Swipe = {
 // Фото в карточке каталога. На компьютере при наведении обложка по кругу
 // сменяется планировками (обложка → план 1 → план 2 → обложка…), курсор
 // ушёл — сразу обратно обложка. На телефоне кадры листаются свайпом.
-// Планировки грузятся не сразу: на компьютере — при первом наведении, на
-// телефоне — когда карточка подъезжает к экрану. Иначе каталог тянул бы по
-// 1–3 лишние картинки на каждую карточку.
+// Планировки запрашиваются при наведении или касании карточки.
 export default function ProjectCardMedia({
   href,
   title,
@@ -56,6 +55,7 @@ export default function ProjectCardMedia({
   mainImage,
   planImages = [],
   sizes,
+  first = false,
 }: ProjectCardMediaProps) {
   const slides = [
     ...(mainImage ? [{ src: mainImage, alt: title, isPlan: false }] : []),
@@ -78,6 +78,8 @@ export default function ProjectCardMedia({
   const hoveredRef = useRef(false);
   const timerRef = useRef<number | null>(null);
   const linkRef = useRef<HTMLAnchorElement>(null);
+  const coverRequested = useNearViewport(linkRef, first);
+  const pendingSlideRef = useRef<number | null>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const swipeRef = useRef<Swipe | null>(null);
   const suppressClickRef = useRef(false);
@@ -87,45 +89,6 @@ export default function ProjectCardMedia({
       if (timerRef.current !== null) window.clearInterval(timerRef.current);
     };
   }, []);
-
-  // Телефон: планировки подгружаем, когда карточка подъезжает к экрану.
-  // Раньше они запрашивались первым касанием, и первый свайп по новой
-  // карточке не срабатывал — листалось только со второй попытки.
-  useEffect(() => {
-    if (plansRequested || slideCount < 2) return;
-
-    const link = linkRef.current;
-    // На медленной сети или с экономией трафика планировки заранее не тянем:
-    // загрузятся по первому касанию карточки.
-    const connection = (
-      navigator as Navigator & {
-        connection?: { saveData?: boolean; effectiveType?: string };
-      }
-    ).connection;
-    const slowNetwork =
-      connection?.saveData ||
-      ["slow-2g", "2g", "3g"].includes(connection?.effectiveType ?? "");
-    if (
-      !link ||
-      slowNetwork ||
-      !("IntersectionObserver" in window) ||
-      !window.matchMedia(TOUCH_MEDIA_QUERY).matches
-    ) {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setPlansRequested(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "300px 0px" },
-    );
-    observer.observe(link);
-    return () => observer.disconnect();
-  }, [plansRequested, slideCount]);
 
   function show(index: number) {
     activeIndexRef.current = index;
@@ -156,6 +119,10 @@ export default function ProjectCardMedia({
 
   function handleSlideLoaded(index: number) {
     loadedRef.current[index] = true;
+    if (pendingSlideRef.current === index) {
+      pendingSlideRef.current = null;
+      show(index);
+    }
 
     // Планировка догрузилась, пока курсор всё ещё над карточкой, а на экране
     // обложка, — показываем её сразу, не дожидаясь следующего тика.
@@ -273,8 +240,8 @@ export default function ProjectCardMedia({
       suppressClickRef.current = false;
     }, 400);
 
-    let index = activeIndexRef.current;
     if (!cancelled) {
+      const index = pendingSlideRef.current ?? activeIndexRef.current;
       const width = linkRef.current?.clientWidth || 1;
       const deltaX = event.clientX - swipe.startX;
       const velocity =
@@ -286,10 +253,11 @@ export default function ProjectCardMedia({
       const pulled =
         Math.abs(deltaX) > width * SWIPE_COMMIT_RATIO ? Math.sign(deltaX) : 0;
       // Палец вправо (+1) — предыдущий кадр, влево (−1) — следующий.
-      index -= flick || pulled;
+      const nextIndex = index - (flick || pulled);
+      const target = Math.min(Math.max(nextIndex, 0), slideCount - 1);
+      pendingSlideRef.current = loadedRef.current[target] ? null : target;
+      if (pendingSlideRef.current === null) show(target);
     }
-
-    show(Math.min(Math.max(index, 0), slideCount - 1));
     setDragOffset(0, false);
   }
 
@@ -305,6 +273,7 @@ export default function ProjectCardMedia({
       ref={linkRef}
       className={`projectImage projectImageSlides ${styles.media}`}
       href={href}
+      prefetch={false}
       draggable={false}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
@@ -341,14 +310,16 @@ export default function ProjectCardMedia({
                   .filter(Boolean)
                   .join(" ")}
               >
-                {(index === 0 || plansRequested) && (
+                {(index === 0 ? coverRequested : plansRequested) && (
                   <Image
                     src={slide.src}
                     alt={slide.alt}
                     fill
                     sizes={sizes}
                     draggable={false}
-                    loading={index === 0 ? undefined : "eager"}
+                    quality={slide.isPlan ? 65 : 45}
+                    loading="eager"
+                    fetchPriority={first && index === 0 ? "high" : "low"}
                     style={{ objectFit: slide.isPlan ? "contain" : "cover" }}
                     onLoad={
                       index === 0 ? undefined : () => handleSlideLoaded(index)

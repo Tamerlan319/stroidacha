@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState, type TouchEvent } from "react";
 
+import { useNearViewport } from "../lib/useNearViewport";
 import LeadFormButton from "./LeadFormButton";
 import LightboxViewer from "./LightboxViewer";
 import styles from "./ProjectGalleryWithPrices.module.css";
@@ -110,6 +111,8 @@ export default function ProjectGalleryWithPrices({
     () => Object.fromEntries(priceGroups.map((group) => [group.title, true])),
   );
 
+  const galleryRef = useRef<HTMLDivElement>(null);
+  const loadGalleryImages = useNearViewport(galleryRef);
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const touchStartX = useRef<number | null>(null);
 
@@ -201,7 +204,7 @@ export default function ProjectGalleryWithPrices({
         }`}
       >
         {hasGallery && activeImage && (
-          <div className={styles.galleryColumn}>
+          <div className={styles.galleryColumn} ref={galleryRef}>
             <header className={styles.heading}>
               <p>Галерея</p>
               <h2>Изображения проекта</h2>
@@ -216,13 +219,15 @@ export default function ProjectGalleryWithPrices({
                 {/* Вытянутый кадр показывается целиком, поля вокруг него
                     заполняет его же размытая копия — ей хватает крошечной
                     версии картинки. */}
-                {showWholeImage && (
+                {loadGalleryImages && showWholeImage && (
                   <Image
                     className={styles.stageBackdrop}
                     src={activeImage.src}
                     alt=""
                     fill
-                    sizes="96px"
+                    sizes="64px"
+                    quality={45}
+                    fetchPriority="low"
                   />
                 )}
                 <button
@@ -233,24 +238,27 @@ export default function ProjectGalleryWithPrices({
                     activeImage.caption || activeImage.alt
                   }» на весь экран`}
                 >
-                  <Image
-                    src={activeImage.src}
-                    alt={activeImage.alt}
-                    fill
-                    sizes="(max-width: 980px) 100vw, 720px"
-                    style={{ objectFit: showWholeImage ? "contain" : "cover" }}
-                    priority
-                    onLoad={(event) => {
-                      const { naturalWidth, naturalHeight } = event.currentTarget;
-                      const src = activeImage.src;
-                      if (!naturalWidth || !naturalHeight) return;
-                      setImageRatios((current) =>
-                        src in current
-                          ? current
-                          : { ...current, [src]: naturalWidth / naturalHeight },
-                      );
-                    }}
-                  />
+                  {loadGalleryImages && (
+                    <Image
+                      src={activeImage.src}
+                      alt={activeImage.alt}
+                      fill
+                      sizes="(max-width: 980px) calc(100vw - 32px), 720px"
+                      quality={65}
+                      loading="eager"
+                      style={{ objectFit: showWholeImage ? "contain" : "cover" }}
+                      onLoad={(event) => {
+                        const { naturalWidth, naturalHeight } = event.currentTarget;
+                        const src = activeImage.src;
+                        if (!naturalWidth || !naturalHeight) return;
+                        setImageRatios((current) =>
+                          src in current
+                            ? current
+                            : { ...current, [src]: naturalWidth / naturalHeight },
+                        );
+                      }}
+                    />
+                  )}
                   <span className={styles.zoomBadge} aria-hidden="true">
                     <ExpandIcon />
                     <span className={styles.zoomLabel}>Увеличить</span>
@@ -301,13 +309,17 @@ export default function ProjectGalleryWithPrices({
                         aria-label={`Показать: ${image.caption || image.alt}`}
                       >
                         <span className={styles.thumbnailImage}>
-                          <Image
-                            src={image.src}
-                            alt=""
-                            fill
-                            sizes="120px"
-                            style={{ objectFit: "cover" }}
-                          />
+                          {loadGalleryImages && (
+                            <Image
+                              src={image.src}
+                              alt=""
+                              fill
+                              sizes="80px"
+                              quality={45}
+                              fetchPriority="low"
+                              style={{ objectFit: "cover" }}
+                            />
+                          )}
                         </span>
                       </button>
                     );

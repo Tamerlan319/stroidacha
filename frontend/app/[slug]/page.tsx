@@ -13,6 +13,7 @@ import ProjectCatalog from "../components/ProjectCatalog";
 import RichText from "../components/RichText";
 
 import JsonLd from "../components/JsonLd";
+import { buildProjectsUrl, getCatalogStart, type CatalogView, type LockedSize, type PaginatedProjects } from "../lib/catalogQuery";
 import { SITE_NAME, SITE_URL } from "../lib/site";
 
 type ProjectCategory = {
@@ -77,6 +78,7 @@ type CatalogPrice = {
 };
 
 type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
   params: Promise<{
     slug: string;
   }>;
@@ -105,7 +107,7 @@ async function getLandingPage(slug: string): Promise<LandingPage | null> {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL;
 
   const response = await fetch(`${apiUrl}/landing-pages/${slug}/`, {
-    cache: "no-store",
+    next: { revalidate: 60 },
   });
 
   if (response.status === 404) {
@@ -132,7 +134,7 @@ async function getSiblingPages(
   try {
     const response = await fetch(
       `${apiUrl}/landing-pages/?category=${encodeURIComponent(categorySlug)}`,
-      { cache: "no-store" },
+      { next: { revalidate: 60 } },
     );
 
     if (!response.ok) {
@@ -157,7 +159,7 @@ async function getCategoryMinPrice(categorySlug: string): Promise<number | null>
   try {
     const response = await fetch(
       `${apiUrl}/projects/?category=${encodeURIComponent(categorySlug)}`,
-      { cache: "no-store" },
+      { next: { revalidate: 60 } },
     );
 
     if (!response.ok) {
@@ -172,6 +174,33 @@ async function getCategoryMinPrice(categorySlug: string): Promise<number | null>
       .filter((price) => Number.isFinite(price) && price > 0);
 
     return prices.length > 0 ? Math.min(...prices) : null;
+  } catch {
+    return null;
+  }
+}
+
+async function getInitialCatalog(
+  category: string,
+  searchParams: PageProps["searchParams"],
+  size?: LockedSize,
+): Promise<CatalogView | null> {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams)) {
+    for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) {
+      query.append(key, item);
+    }
+  }
+  const { filters, ordering, page } = getCatalogStart(query.toString(), category, size);
+  const url = buildProjectsUrl(filters, page, ordering, true, size);
+  const defaultUrl = buildProjectsUrl(getCatalogStart("", category).filters, 1, "default", true, size);
+  try {
+    const response = await fetch(url, {
+      ...(url === defaultUrl ? { next: { revalidate: 60 } } : { cache: "no-store" }),
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!response.ok) return null;
+    const data: PaginatedProjects = await response.json();
+    return { projects: data.results, totalProjects: data.count, currentPage: page, filters, ordering };
   } catch {
     return null;
   }
@@ -296,7 +325,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-export default async function LandingPageRoute({ params }: PageProps) {
+export default async function LandingPageRoute({ params, searchParams }: PageProps) {
   const { slug } = await params;
   const page = await getLandingPage(slug);
 
@@ -318,12 +347,16 @@ export default async function LandingPageRoute({ params }: PageProps) {
 
   // Цена «от» — только для всего раздела: на странице одного размера самая
   // дешёвая баня раздела ввела бы в заблуждение.
-  const [siblingPages, minPrice] = await Promise.all([
+  const [siblingPages, minPrice, initialCatalog] = await Promise.all([
     catalogCategory
       ? getSiblingPages(catalogCategory.slug, page.slug)
       : Promise.resolve<SiblingPage[]>([]),
     catalogCategory && !filterWidth && !filterLength
       ? getCategoryMinPrice(catalogCategory.slug)
+      : Promise.resolve(null),
+    catalogCategory
+      ? getInitialCatalog(catalogCategory.slug, searchParams,
+          filterWidth || filterLength ? { width: filterWidth, length: filterLength } : undefined)
       : Promise.resolve(null),
   ]);
 
@@ -381,6 +414,7 @@ export default async function LandingPageRoute({ params }: PageProps) {
       {catalogCategory && (
         <ProjectCatalog
           initialCategory={catalogCategory.slug}
+          initialView={initialCatalog}
           showCategoryFilter={false}
           showFilters={true}
           filterWidth={filterWidth}
@@ -411,6 +445,7 @@ export default async function LandingPageRoute({ params }: PageProps) {
             {siblingPages.map((sibling) => (
               <Link
                 className="seoLinkCard"
+                prefetch={false}
                 href={`/${sibling.slug}`}
                 key={sibling.slug}
               >
