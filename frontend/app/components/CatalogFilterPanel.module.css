@@ -28,10 +28,6 @@
   color: var(--sd-accent);
 }
 
-.form {
-  display: grid;
-}
-
 .groups > * + * {
   border-top: 1px solid var(--sd-border);
 }
@@ -439,7 +435,76 @@
 /* Десктоп-панель видна по умолчанию, мобильный триггер скрыт */
 
 .desktopPanel {
-  display: block;
+  --filter-inset: 15px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 18px;
+}
+
+.desktopHeader {
+  margin: 0;
+  padding: 12px var(--filter-inset);
+  border-bottom: 1px solid var(--sd-border);
+}
+
+.desktopHeader .resetLink {
+  min-height: 28px;
+}
+
+.desktopForm {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.desktopScroll {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--filter-inset);
+  scrollbar-width: thin;
+  scrollbar-color: #a4ad9e transparent;
+}
+
+.desktopScroll .section {
+  gap: 6px;
+  padding: 8px 0;
+}
+
+.desktopScroll .rangeInput {
+  height: 32px;
+  padding-inline: 8px;
+}
+
+.desktopScroll .rangeInput::placeholder {
+  color: var(--sd-muted);
+}
+
+.desktopScroll .pills {
+  gap: 4px;
+}
+
+.desktopScroll .pill {
+  min-height: 30px;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+
+.desktopScroll .checkboxRow {
+  min-height: 29px;
+}
+
+.desktopFooter {
+  flex-shrink: 0;
+  border-top: 1px solid var(--sd-border);
+  padding: 10px var(--filter-inset);
+  background: var(--sd-paper-soft);
+}
+
+.desktopFooter .submitButton {
+  min-height: 42px;
+  margin-top: 0;
+  padding-inline: 10px;
 }
 
 .mobileTrigger {

@@ -913,7 +913,6 @@ h1 {
 }
 
 .catalogSidebar {
-  padding: 18px;
   box-shadow: none;
 }
 
@@ -937,7 +936,6 @@ h1 {
     position: sticky;
     top: var(--catalog-sidebar-top);
     max-height: calc(100dvh - var(--catalog-sidebar-top) - 16px);
-    overflow-y: auto;
   }
 }
 

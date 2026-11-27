@@ -565,19 +565,21 @@ export default function CatalogFilterPanel({
     <>
       {/* Десктоп: постоянная боковая панель. Скрывается через CSS на узких
           экранах — см. CatalogFilterPanel.module.css. */}
-      <aside className={`catalogSidebar ${styles.desktopPanel}`}>
-        <div className={styles.panelHeading}>
-          <strong>Подбор проекта</strong>
+      <aside className={`catalogSidebar ${styles.desktopPanel}`} aria-label="Фильтры каталога">
+        <div className={`${styles.panelHeading} ${styles.desktopHeader}`}>
+          <strong>Фильтры</strong>
           <button type="button" className={styles.resetLink} onClick={onReset}>
             Сбросить
           </button>
         </div>
 
-        <form className={styles.form} onSubmit={handleSubmit}>
-          {filterGroups}
-          <button className={`buttonPrimary ${styles.submitButton}`} type="submit">
-            {showButtonLabel}
-          </button>
+        <form className={styles.desktopForm} onSubmit={handleSubmit}>
+          <div className={styles.desktopScroll}>{filterGroups}</div>
+          <div className={styles.desktopFooter}>
+            <button className={`buttonPrimary ${styles.submitButton}`} type="submit">
+              {showButtonLabel}
+            </button>
+          </div>
         </form>
       </aside>
 
