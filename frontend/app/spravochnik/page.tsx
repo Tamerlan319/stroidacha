@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FestiveGarland from "../components/FestiveGarland";
 import Link from "next/link";
 
 type GuidePage = {
@@ -51,6 +52,8 @@ export default async function GuideIndexPage() {
           </p>
         </div>
       </section>
+
+      <FestiveGarland afterBanner fallbackHref="/#lead-form" />
 
       <section className="container section">
         {pages.length > 0 ? (

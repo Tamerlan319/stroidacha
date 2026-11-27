@@ -913,10 +913,32 @@ h1 {
 }
 
 .catalogSidebar {
-  position: sticky;
-  top: 84px;
   padding: 18px;
   box-shadow: none;
+}
+
+@media (width > 960px) {
+  /* Обрезка бокового переполнения без контейнера прокрутки для sticky. */
+  html:has(main .catalogSidebar),
+  body:has(main .catalogSidebar) {
+    overflow-x: clip;
+  }
+
+  main:has(.catalogSidebar) {
+    overflow: clip;
+  }
+
+  .catalogSection:has(.catalogSidebar) {
+    --catalog-sidebar-top: 142px;
+    scroll-margin-top: var(--catalog-sidebar-top);
+  }
+
+  .catalogSidebar {
+    position: sticky;
+    top: var(--catalog-sidebar-top);
+    max-height: calc(100dvh - var(--catalog-sidebar-top) - 16px);
+    overflow-y: auto;
+  }
 }
 
 .catalogSidebarTitle {
@@ -1626,10 +1648,6 @@ h1 {
   .reviewGrid,
   .processLine {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .catalogSidebar {
-    position: static;
   }
 
   .catalogFilters {
@@ -7088,10 +7106,6 @@ main {
   font-size: 16px;
   font-weight: 400;
   letter-spacing: 0;
-}
-
-.catalogSidebar {
-  top: 142px;
 }
 
 .catalogToolbar {

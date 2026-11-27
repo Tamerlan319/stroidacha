@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FestiveGarland from "../components/FestiveGarland";
 
 import LeadForm from "../components/LeadForm";
 import YandexReviewsWidget from "../components/YandexReviewsWidget";
@@ -48,6 +49,8 @@ export default async function ReviewsPage() {
           </div>
         </div>
       </section>
+
+      <FestiveGarland afterBanner />
 
       <section className="container section reviewsSection">
         <div className="sectionHeader">

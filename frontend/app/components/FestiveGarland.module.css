@@ -1,4 +1,8 @@
 /* На страницах с широким баннером гирлянда ставится сразу за ним. */
+.belowHeader {
+  background: var(--sd-bg);
+}
+
 :global(body):has(.afterBanner) .belowHeader {
   display: none;
 }

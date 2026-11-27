@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FestiveGarland from "../components/FestiveGarland";
 
 import HouseCalculator from "../components/HouseCalculator";
 import LeadForm from "../components/LeadForm";
@@ -30,6 +31,8 @@ export default function CalculatorPage() {
           </div>
         </div>
       </section>
+
+      <FestiveGarland afterBanner fallbackHref="#calculator-lead" />
 
       <section className="container calculatorSection">
         <HouseCalculator />

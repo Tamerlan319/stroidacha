@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FestiveGarland from "../components/FestiveGarland";
 import Link from "next/link";
 
 import ContactMap from "../components/ContactMap";
@@ -126,6 +127,8 @@ export default async function ContactsPage() {
           </div>
         </div>
       </section>
+
+      <FestiveGarland afterBanner />
 
       <section className="container section contactsSection">
         <div className="sectionHeader">

@@ -4,7 +4,13 @@ import styles from "./FestiveGarland.module.css";
 const offer = "Бесплатный расчёт по вашей планировке";
 const catalogOffer = "или по любому проекту из каталога";
 
-export default function FestiveGarland({ afterBanner = false }: { afterBanner?: boolean }) {
+export default function FestiveGarland({
+  afterBanner = false,
+  fallbackHref = afterBanner ? "#lead-form" : "/#lead-form",
+}: {
+  afterBanner?: boolean;
+  fallbackHref?: string;
+}) {
   return (
     <div className={afterBanner ? styles.afterBanner : styles.belowHeader}>
       <div className={styles.inner}>
@@ -13,7 +19,7 @@ export default function FestiveGarland({ afterBanner = false }: { afterBanner?: 
           className={styles.offer}
           source="own_project"
           title={`${offer} ${catalogOffer}`}
-          fallbackHref={afterBanner ? "#lead-form" : "/#lead-form"}
+          fallbackHref={fallbackHref}
         >
           <span className={styles.gift} aria-hidden="true"><span /></span>
           <span className={styles.offerText}>

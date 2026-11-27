@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import FestiveGarland from "../components/FestiveGarland";
 
 import LeadForm from "../components/LeadForm";
 import { SITE_URL } from "../lib/site";
@@ -53,6 +54,8 @@ export default async function FaqPage() {
           </p>
         </div>
       </section>
+
+      <FestiveGarland afterBanner />
 
       <section className="container section faqSection">
         <div className="sectionHeader">

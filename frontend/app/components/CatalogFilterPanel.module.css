@@ -442,15 +442,6 @@
   display: block;
 }
 
-/* Невысокий экран (ноутбук): панель (~780px) с кнопкой «Показать» не
-   помещается под липкой шапкой (top: 142px) — пусть прокручивается вместе со
-   страницей, иначе низ панели с кнопкой уходит за край окна. */
-@media (max-height: 940px) {
-  .desktopPanel:global(.catalogSidebar) {
-    position: static;
-  }
-}
-
 .mobileTrigger {
   display: none;
 }
