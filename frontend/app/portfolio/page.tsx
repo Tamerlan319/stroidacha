@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
+import FestiveGarland from "../components/FestiveGarland";
 import LeadForm from "../components/LeadForm";
-import PortfolioList, { PortfolioItem } from "../components/PortfolioList";
+import PortfolioList, { type PortfolioItem } from "../components/PortfolioList";
 
 const description =
   "Примеры построенных домов и бань из бруса: фото объектов, характеристики, материалы и стоимость строительства.";
@@ -69,54 +70,42 @@ async function getPortfolioProjects(): Promise<PortfolioApiProject[]> {
 }
 
 function formatPrice(price: string | number | null) {
-  if (!price) {
-    return "Стоимость по запросу";
-  }
-
   const numericPrice = Number(price);
-
-  if (Number.isNaN(numericPrice)) {
-    return "Стоимость по запросу";
-  }
-
-  return `${numericPrice.toLocaleString("ru-RU")} ₽`;
+  return Number.isFinite(numericPrice) && numericPrice > 0
+    ? `${numericPrice.toLocaleString("ru-RU")} ₽`
+    : "";
 }
 
 function mapPortfolioProject(project: PortfolioApiProject): PortfolioItem {
-  const fallbackImage = "/images/banners/home-hero.jpg";
-  const mainImage = project.main_image || fallbackImage;
+  const images: PortfolioItem["images"] = [];
+  const seen = new Set<string>();
 
-  const galleryImages = [
-    {
-      id: `${project.id}-main`,
-      src: mainImage,
-      alt: project.title,
-      caption: "",
-    },
-    ...(project.images || [])
-      .filter((image) => image.image)
-      .map((image) => ({
-        id: image.id,
-        src: image.image || fallbackImage,
-        alt: image.alt_text || image.caption || project.title,
-        caption: image.caption,
-      })),
-  ];
+  if (project.main_image) {
+    images.push({ id: `${project.id}-main`, src: project.main_image, alt: project.title });
+    seen.add(project.main_image);
+  }
+
+  for (const photo of project.images || []) {
+    if (!photo.image || seen.has(photo.image)) continue;
+    images.push({
+      id: photo.id,
+      src: photo.image,
+      alt: photo.alt_text || photo.caption || project.title,
+      caption: photo.caption,
+    });
+    seen.add(photo.image);
+  }
 
   return {
     id: project.id,
     title: project.title,
-    location: project.location || "Локация уточняется",
-    description:
-      project.short_description ||
-      project.description ||
-      "Описание объекта скоро появится.",
-    area: project.area || "—",
-    size: project.size_text || "—",
-    material: project.material || "—",
+    location: project.location?.trim() || "",
+    description: project.short_description?.trim() || project.description?.trim() || "",
+    area: project.area?.trim() || "",
+    size: project.size_text?.trim() || "",
+    material: project.material?.trim() || "",
     price: formatPrice(project.price),
-    mainImage,
-    images: galleryImages,
+    images,
   };
 }
 
@@ -139,23 +128,16 @@ export default async function PortfolioPage() {
         </div>
       </section>
 
-      <section className="container section portfolioSection">
-        <div className="sectionHeader sectionHeaderRow">
-          <div>
-            <p className="eyebrow">Наши работы</p>
+      <FestiveGarland afterBanner />
+
+      {items.length > 0 && (
+        <section className="container section portfolioSection" id="raboty">
+          <div className="sectionHeader">
             <h2>Реализованные объекты</h2>
           </div>
-        </div>
-
-        {items.length > 0 ? (
           <PortfolioList items={items} />
-        ) : (
-          <div className="catalogState">
-            Пока в портфолио нет активных объектов. Добавьте их в Django admin:
-            Content → Портфолио.
-          </div>
-        )}
-      </section>
+        </section>
+      )}
 
       <section className="container section" id="lead-form">
         <LeadForm
